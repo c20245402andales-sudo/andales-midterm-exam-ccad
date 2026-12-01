@@ -19,7 +19,7 @@ class StoreDentistRequest extends FormRequest
         $this->normalizeClinicFields([
             'dentist_name',
             'dentist_license',
-        ]);
+        ], [], ['dentist_name', 'dentist_license']);
     }
 
     public function rules(): array

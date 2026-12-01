@@ -23,9 +23,9 @@ class DentalAppointmentController extends Controller
     {
         return Inertia::render('dental-appointments/index', [
             'appointments' => DentalAppointment::with([
-                'patient',
-                'dentist',
-                'procedureEntries.procedure',
+                'patient', //SALA NEED FURTHER OPTIMIZATION
+                'dentist',//SALA NEED FURTHER OPTIMIZATION
+                'procedureEntries.procedure',//SALA NEED FURTHER OPTIMIZATION
             ])
                 ->withSum('procedureEntries as total_cost', 'unit_cost')
                 ->latest('scheduled_datetime')
@@ -82,9 +82,9 @@ class DentalAppointmentController extends Controller
         DentalAppointment $dentalAppointment
     ): Response {
         $dentalAppointment->load([
-            'patient',
-            'dentist',
-            'procedureEntries.procedure',
+            'patient',//SALA NEED FURTHER OPTIMIZATION
+            'dentist',//SALA NEED FURTHER OPTIMIZATION
+            'procedureEntries.procedure',//SALA NEED FURTHER OPTIMIZATION
         ]);
 
         return Inertia::render('dental-appointments/edit', [

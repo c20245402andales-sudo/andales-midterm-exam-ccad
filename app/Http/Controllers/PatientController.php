@@ -66,13 +66,24 @@ class PatientController extends Controller
      */
     public function show(Patient $patient): Response
     {
-        $patient->load([
-            'appointments.dentist',
-            'appointments.procedureEntries.procedure',
-        ]);
+        $appointments = $patient->appointments()
+            ->with([
+                'dentist:id,dentist_name',
+                'procedureEntries:id,dental_appointment_id,procedure_id',
+                'procedureEntries.procedure:id,procedure_name',
+            ])
+            ->orderByDesc('scheduled_datetime')
+            ->paginate(10)
+            ->withQueryString();
 
         return Inertia::render('patients/show', [
-            'patient' => $patient,
+            'patient' => $patient->only([
+                'id',
+                'patient_code',
+                'patient_name',
+                'patient_contact',
+            ]),
+            'appointments' => $appointments,
         ]);
     }
 
@@ -112,6 +123,7 @@ class PatientController extends Controller
         PatientService $service
     ): RedirectResponse {
         $service->delete($patient);
+
 
         return redirect()
             ->route('patients.index')

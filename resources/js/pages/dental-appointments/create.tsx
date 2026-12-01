@@ -3,6 +3,8 @@ import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, CalendarDays, Plus, Save, Trash2 } from 'lucide-react';
 import { type FormEvent } from 'react';
+import { appointmentDateLimits } from '@/lib/appointment-date';
+import { formatPeso, sumPrices } from '@/lib/appointment-pricing';
 
 interface PatientOption {
     id: number;
@@ -26,6 +28,8 @@ interface AppointmentFormOptions {
     procedures: ProcedureOption[];
 }
 
+const appointmentLimits = appointmentDateLimits();
+
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
     { title: 'Appointments', href: '/dental-appointments' },
@@ -41,6 +45,7 @@ export default function CreateAppointment({ patients, dentists, procedures }: Ap
         procedures: [{ procedure_id: '', tooth_number: '', unit_cost: 0 }],
     });
     const procedureErrors = errors as Record<string, string | undefined>;
+    const appointmentTotal = sumPrices(data.procedures.map((entry) => entry.unit_cost));
 
     function updateProcedure(index: number, procedureId: string) {
         const selected = procedures.find((procedure) => String(procedure.id) === procedureId);
@@ -116,7 +121,7 @@ export default function CreateAppointment({ patients, dentists, procedures }: Ap
                             </div>
                             <div className="space-y-2">
                                 <label htmlFor="scheduled_datetime" className="text-sm font-medium">Date and Time</label>
-                                <input id="scheduled_datetime" type="datetime-local" step="1" required value={data.scheduled_datetime} onChange={(event) => setData('scheduled_datetime', event.target.value)} className="w-full rounded-lg border bg-background px-4 py-3 text-sm" />
+                                <input id="scheduled_datetime" type="datetime-local" step="1" required min={appointmentLimits.minimum} max={appointmentLimits.maximum} value={data.scheduled_datetime} onChange={(event) => setData('scheduled_datetime', event.target.value)} className="w-full rounded-lg border bg-background px-4 py-3 text-sm" />
                                 {errors.scheduled_datetime && <p className="text-sm text-red-500">{errors.scheduled_datetime}</p>}
                             </div>
                             <div className="space-y-2">
@@ -151,7 +156,7 @@ export default function CreateAppointment({ patients, dentists, procedures }: Ap
                                         <label htmlFor={`procedure-${index}`} className="text-sm font-medium">Procedure</label>
                                         <select id={`procedure-${index}`} required value={entry.procedure_id} onChange={(event) => updateProcedure(index, event.target.value)} className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm">
                                             <option value="">Select a procedure</option>
-                                            {procedures.map((procedure) => <option key={procedure.id} value={procedure.id}>{procedure.procedure_name} · {Number(procedure.procedure_cost).toFixed(2)}</option>)}
+                                            {procedures.map((procedure) => <option key={procedure.id} value={procedure.id}>{procedure.procedure_name} · {formatPeso(procedure.procedure_cost)}</option>)}
                                         </select>
                                         {procedureErrors[`procedures.${index}.procedure_id`] && <p className="text-sm text-red-500">{procedureErrors[`procedures.${index}.procedure_id`]}</p>}
                                     </div>
@@ -162,13 +167,17 @@ export default function CreateAppointment({ patients, dentists, procedures }: Ap
                                     </div>
                                     <div className="space-y-2">
                                         <span className="block text-sm font-medium">Unit Cost</span>
-                                        <p className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm">{Number(entry.unit_cost).toFixed(2)}</p>
+                                        <p className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm">{formatPeso(entry.unit_cost)}</p>
                                     </div>
                                     <button type="button" onClick={() => removeProcedure(index)} disabled={data.procedures.length === 1} aria-label={`Remove procedure ${index + 1}`} className="inline-flex h-10 items-center justify-center rounded-lg border px-3 text-red-500 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40">
                                         <Trash2 size={17} />
                                     </button>
                                 </div>
                             ))}
+                        </div>
+                        <div className="mt-5 flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
+                            <span className="font-medium">Appointment Total</span>
+                            <span className="text-lg font-bold">{appointmentTotal}</span>
                         </div>
                     </section>
 

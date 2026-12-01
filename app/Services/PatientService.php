@@ -48,8 +48,8 @@ class PatientService
     private function sanitize(array $data): array
     {
         return [
-            'patient_code' => ClinicTextNormalizer::trim($data['patient_code']),
-            'patient_name' => ClinicTextNormalizer::trim($data['patient_name']),
+            'patient_code' => ClinicTextNormalizer::text($data['patient_code']),
+            'patient_name' => ClinicTextNormalizer::text($data['patient_name']),
             'patient_contact' => ClinicTextNormalizer::patientContact(
                 $data['patient_contact'] ?? null
             ),

@@ -49,8 +49,8 @@ class DentistService
     private function sanitize(array $data): array
     {
         return [
-            'dentist_name' => ClinicTextNormalizer::trim($data['dentist_name']),
-            'dentist_license' => ClinicTextNormalizer::trim($data['dentist_license']),
+            'dentist_name' => ClinicTextNormalizer::text($data['dentist_name']),
+            'dentist_license' => ClinicTextNormalizer::text($data['dentist_license']),
         ];
     }
 }

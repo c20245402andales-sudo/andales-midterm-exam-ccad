@@ -2,6 +2,7 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react';
+import { formatPeso, sumPrices } from '@/lib/appointment-pricing';
 
 interface AppointmentEntry {
     id: number;
@@ -44,7 +45,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 function formatCost(value: number | string): string {
-    return Number(value).toFixed(2);
+    return formatPeso(value);
 }
 
 function formatDateTime(value: string): string {
@@ -55,8 +56,8 @@ function paginationLabel(label: string): string {
     return label.replace('&laquo;', '‹').replace('&raquo;', '›');
 }
 
-function appointmentTotal(entries: AppointmentEntry[]): number {
-    return entries.reduce((total, entry) => total + Number(entry.unit_cost), 0);
+function appointmentTotal(entries: AppointmentEntry[]): string {
+    return sumPrices(entries.map((entry) => entry.unit_cost));
 }
 
 export default function AppointmentsIndex({ appointments, flash }: AppointmentsPageProps) {
@@ -148,7 +149,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                 )}
                                             </td>
                                             <td className="px-5 py-4 font-medium whitespace-nowrap">
-                                                {formatCost(appointmentTotal(appointment.procedure_entries))}
+                                                {appointmentTotal(appointment.procedure_entries)}
                                             </td>
                                             <td className="px-5 py-4">
                                                 <span

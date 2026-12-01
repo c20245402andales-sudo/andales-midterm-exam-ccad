@@ -23,14 +23,20 @@ interface Patient {
     patient_code: string;
     patient_name: string;
     patient_contact: string;
-    appointments: Appointment[];
+}
+
+interface AppointmentPaginator {
+    data: Appointment[];
+    prev_page_url: string | null;
+    next_page_url: string | null;
 }
 
 interface ShowPatientProps {
     patient: Patient;
+    appointments: AppointmentPaginator;
 }
 
-export default function ShowPatient({ patient }: ShowPatientProps) {
+export default function ShowPatient({ patient, appointments }: ShowPatientProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Patients', href: '/patients' },
@@ -131,7 +137,7 @@ export default function ShowPatient({ patient }: ShowPatientProps) {
                         </p>
                     </div>
 
-                    {patient.appointments.length > 0 ? (
+                    {appointments.data.length > 0 ? (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-gray-50 text-gray-600 dark:bg-neutral-800">
@@ -152,7 +158,7 @@ export default function ShowPatient({ patient }: ShowPatientProps) {
                                 </thead>
 
                                 <tbody className="divide-y">
-                                    {patient.appointments.map((appointment) => (
+                                    {appointments.data.map((appointment) => (
                                         <tr key={appointment.id}>
                                             <td className="px-5 py-4">
                                                 <span className="inline-flex items-center gap-2">
@@ -194,6 +200,16 @@ export default function ShowPatient({ patient }: ShowPatientProps) {
                             <p className="mt-1 text-sm text-gray-500">
                                 This patient does not have any appointments yet.
                             </p>
+                        </div>
+                    )}
+                    {(appointments.prev_page_url || appointments.next_page_url) && (
+                        <div className="flex justify-between border-t px-5 py-4">
+                            {appointments.prev_page_url ? (
+                                <Link href={appointments.prev_page_url} preserveScroll className="text-sm text-primary hover:underline">Previous</Link>
+                            ) : <span />}
+                            {appointments.next_page_url && (
+                                <Link href={appointments.next_page_url} preserveScroll className="text-sm text-primary hover:underline">Next</Link>
+                            )}
                         </div>
                     )}
                 </div>

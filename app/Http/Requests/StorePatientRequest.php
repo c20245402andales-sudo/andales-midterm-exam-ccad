@@ -21,7 +21,7 @@ class StorePatientRequest extends FormRequest
             'patient_code',
             'patient_name',
             'patient_contact',
-        ]);
+        ], [], ['patient_code', 'patient_name']);
     }
 
     public function rules(): array

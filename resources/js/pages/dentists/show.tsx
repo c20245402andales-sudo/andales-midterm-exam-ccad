@@ -24,14 +24,21 @@ interface Dentist {
     id: number;
     dentist_name: string;
     dentist_license: string;
-    appointments: Appointment[];
+}
+
+interface AppointmentPaginator {
+    data: Appointment[];
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
 }
 
 interface Props {
     dentist: Dentist;
+    appointments: AppointmentPaginator;
 }
 
-export default function ShowDentist({ dentist }: Props) {
+export default function ShowDentist({ dentist, appointments }: Props) {
     return (
         <AppLayout>
             <Head title="Dentist Details" />
@@ -100,7 +107,7 @@ export default function ShowDentist({ dentist }: Props) {
                                 Total Appointments
                             </div>
                             <p className="mt-2 text-2xl font-bold">
-                                {dentist.appointments.length}
+                                {appointments.total}
                             </p>
                         </div>
                     </div>
@@ -125,8 +132,8 @@ export default function ShowDentist({ dentist }: Props) {
                             </thead>
 
                             <tbody className="divide-y">
-                                {dentist.appointments.length > 0 ? (
-                                    dentist.appointments.map((appointment) => (
+                                {appointments.data.length > 0 ? (
+                                    appointments.data.map((appointment) => (
                                         <tr key={appointment.id}>
                                             <td className="px-5 py-4">
                                                 <div className="flex items-center gap-2">
@@ -169,6 +176,16 @@ export default function ShowDentist({ dentist }: Props) {
                             </tbody>
                         </table>
                     </div>
+                    {(appointments.prev_page_url || appointments.next_page_url) && (
+                        <div className="flex justify-between border-t px-5 py-4">
+                            {appointments.prev_page_url ? (
+                                <Link href={appointments.prev_page_url} preserveScroll className="text-sm text-primary hover:underline">Previous</Link>
+                            ) : <span />}
+                            {appointments.next_page_url && (
+                                <Link href={appointments.next_page_url} preserveScroll className="text-sm text-primary hover:underline">Next</Link>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
         </AppLayout>

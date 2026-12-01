@@ -24,7 +24,7 @@ class ClinicValidationTest extends TestCase
         $this->actingAs(User::factory()->create());
     }
 
-    public function test_appointment_can_be_updated_with_its_unchanged_past_datetime(): void
+    public function test_appointment_update_rejects_an_unchanged_past_datetime(): void
     {
         [$appointment, $patient, $dentist, $procedure] = $this->createAppointment(
             now()->subDay()->startOfMinute()
@@ -35,11 +35,8 @@ class ClinicValidationTest extends TestCase
             $this->appointmentPayload($appointment->scheduled_datetime->toDateTimeString(), $patient, $dentist, $procedure)
         );
 
-        $response->assertRedirect(route('dental-appointments.index'));
-        $this->assertDatabaseHas('dental_appointments', [
-            'id' => $appointment->id,
-            'payment_status' => 'paid',
-        ]);
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors('scheduled_datetime');
     }
 
     public function test_appointment_update_preserves_existing_procedure_cost_snapshots(): void
@@ -92,6 +89,131 @@ class ClinicValidationTest extends TestCase
             $procedure
         ))->assertUnprocessable()
             ->assertJsonValidationErrors('scheduled_datetime');
+    }
+
+    public function test_appointment_rejects_yesterday_and_accepts_today(): void
+    {
+        [, $patient, $dentist, $procedure] = $this->createAppointment(
+            now()->addDays(2)->startOfMinute()
+        );
+
+        $this->postJson('/dental-appointments', $this->appointmentPayload(
+            now()->subDay()->startOfMinute()->toDateTimeString(),
+            $patient,
+            $dentist,
+            $procedure
+        ))->assertUnprocessable()
+            ->assertJsonValidationErrors('scheduled_datetime');
+
+        $this->postJson('/dental-appointments', $this->appointmentPayload(
+            now()->startOfDay()->toDateTimeString(),
+            $patient,
+            $dentist,
+            $procedure
+        ))->assertRedirect(route('dental-appointments.index'));
+    }
+
+    public function test_dentist_cannot_be_scheduled_for_an_overlapping_hour(): void
+    {
+        [, $patient, $dentist, $procedure] = $this->createAppointment(
+            now()->addDays(2)->startOfHour()
+        );
+
+        $this->postJson('/dental-appointments', $this->appointmentPayload(
+            now()->addDays(2)->startOfHour()->addMinutes(30)->toDateTimeString(),
+            $patient,
+            $dentist,
+            $procedure
+        ))->assertUnprocessable()
+            ->assertJsonValidationErrors('scheduled_datetime');
+    }
+
+    public function test_back_to_back_appointments_are_allowed(): void
+    {
+        [, $patient, $dentist, $procedure] = $this->createAppointment(
+            now()->addDays(2)->startOfHour()
+        );
+
+        $this->postJson('/dental-appointments', $this->appointmentPayload(
+            now()->addDays(2)->startOfHour()->addHour()->toDateTimeString(),
+            $patient,
+            $dentist,
+            $procedure
+        ))->assertRedirect(route('dental-appointments.index'));
+    }
+
+    public function test_appointment_must_be_within_ten_years(): void
+    {
+        [, $patient, $dentist, $procedure] = $this->createAppointment(
+            now()->addDays(2)->startOfMinute()
+        );
+
+        $withinLimit = now()->addYears(10)->startOfMinute()->toDateTimeString();
+        $beyondLimit = now()->addYears(10)->addDay()->startOfMinute()->toDateTimeString();
+
+        $this->postJson('/dental-appointments', $this->appointmentPayload(
+            $withinLimit,
+            $patient,
+            $dentist,
+            $procedure
+        ))->assertRedirect(route('dental-appointments.index'));
+
+        $this->postJson('/dental-appointments', $this->appointmentPayload(
+            $beyondLimit,
+            $patient,
+            $dentist,
+            $procedure
+        ))->assertUnprocessable()
+            ->assertJsonValidationErrors('scheduled_datetime');
+    }
+
+    public function test_create_and_edit_appointment_form_options_include_every_procedure(): void
+    {
+        Procedure::create([
+            'procedure_name' => 'Dental Cleaning',
+            'procedure_cost' => '1000.00',
+        ]);
+        Procedure::create([
+            'procedure_name' => 'Tooth Extraction',
+            'procedure_cost' => '1500.00',
+        ]);
+
+        $this->get('/dental-appointments/create')
+            ->assertInertia(fn ($page) => $page
+                ->has('procedures', 2)
+                ->where('procedures.0.procedure_name', 'Dental Cleaning')
+                ->where('procedures.1.procedure_name', 'Tooth Extraction'));
+
+        [$appointment] = $this->createAppointment(now()->addDays(2)->startOfMinute());
+
+        $this->get("/dental-appointments/{$appointment->id}/edit")
+            ->assertInertia(fn ($page) => $page
+                ->has('procedures', 3));
+    }
+
+    public function test_create_uses_database_prices_instead_of_submitted_unit_costs(): void
+    {
+        [, $patient, $dentist, $procedure] = $this->createAppointment(
+            now()->addDays(2)->startOfMinute()
+        );
+
+        $procedure->update(['procedure_cost' => '1500.25']);
+        $payload = $this->appointmentPayload(
+            now()->addDays(3)->startOfMinute()->toDateTimeString(),
+            $patient,
+            $dentist,
+            $procedure
+        );
+        $payload['procedures'][0]['unit_cost'] = 0.01;
+
+        $this->postJson('/dental-appointments', $payload)
+            ->assertRedirect(route('dental-appointments.index'));
+
+        $this->assertDatabaseHas('dental_appointment_procedure', [
+            'procedure_id' => $procedure->id,
+            'tooth_number' => 1,
+            'unit_cost' => '1500.25',
+        ]);
     }
 
     public function test_appointment_index_calculates_total_from_saved_procedure_cost_snapshots(): void

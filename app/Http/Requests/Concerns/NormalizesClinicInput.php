@@ -6,7 +6,7 @@ use App\Support\ClinicTextNormalizer;
 
 trait NormalizesClinicInput
 {
-    protected function normalizeClinicFields(array $fields, array $procedureNameFields = []): void
+    protected function normalizeClinicFields(array $fields, array $procedureNameFields = [], array $textFields = []): void
     {
         $normalized = [];
 
@@ -19,7 +19,9 @@ trait NormalizesClinicInput
 
             $normalized[$field] = in_array($field, $procedureNameFields, true)
                 ? ClinicTextNormalizer::procedureName($value)
-                : ClinicTextNormalizer::trim($value);
+                : (in_array($field, $textFields, true)
+                    ? ClinicTextNormalizer::text($value)
+                    : ClinicTextNormalizer::trim($value));
         }
 
         $this->merge($normalized);

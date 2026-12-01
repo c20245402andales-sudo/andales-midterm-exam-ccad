@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Rules\UniqueProcedureToothCombinations;
+use App\Support\AppointmentDateRestriction;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDentalAppointmentRequest extends FormRequest
@@ -28,7 +29,8 @@ class StoreDentalAppointmentRequest extends FormRequest
             'scheduled_datetime' => [
                 'required',
                 'date',
-                'after:now',
+                'after_or_equal:today',
+                'before_or_equal:'.AppointmentDateRestriction::maximumDateTime(),
             ],
             'payment_status' => [
                 'required',
@@ -62,7 +64,8 @@ class StoreDentalAppointmentRequest extends FormRequest
             'dentist_id.exists' => 'The selected dentist does not exist.',
             'scheduled_datetime.required' => 'Please select an appointment date and time.',
             'scheduled_datetime.date' => 'Please enter a valid appointment date and time.',
-            'scheduled_datetime.after' => 'The appointment must be scheduled in the future.',
+            'scheduled_datetime.after_or_equal' => 'The appointment date cannot be in the past.',
+            'scheduled_datetime.before_or_equal' => 'The appointment date cannot be more than 10 years from today.',
             'payment_status.required' => 'Please select a payment status.',
             'payment_status.in' => 'Choose unpaid, paid, or partial.',
             'procedures.required' => 'Please add at least one procedure.',

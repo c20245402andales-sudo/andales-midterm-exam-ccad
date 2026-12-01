@@ -6,6 +6,7 @@ use App\Models\DentalAppointment;
 use App\Models\Dentist;
 use App\Models\Procedure;
 use App\Support\UniqueConstraintValidation;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -111,21 +112,33 @@ class DentalAppointmentService
             ->lockForUpdate()
             ->firstOrFail();
 
-        $query = DentalAppointment::where(
-            'dentist_id',
-            $dentistId
-        )->where(
-            'scheduled_datetime',
-            $scheduledDatetime
-        );
+        $appointmentStart = Carbon::parse($scheduledDatetime, config('app.timezone'));
+        $appointmentEnd = $appointmentStart->copy()->addHour();
+
+        $query = DentalAppointment::query()
+            ->where('dentist_id', $dentistId)
+            ->whereBetween('scheduled_datetime', [
+                $appointmentStart->copy()->subHour(),
+                $appointmentEnd,
+            ]);
 
         if ($ignoreId !== null) {
             $query->where('id', '!=', $ignoreId);
         }
 
-        if ($query->exists()) {
+        $conflict = $query
+            ->get(['id', 'scheduled_datetime'])
+            ->contains(function (DentalAppointment $existing) use ($appointmentStart, $appointmentEnd): bool {
+                $existingStart = $existing->scheduled_datetime;
+                $existingEnd = $existingStart->copy()->addHour();
+
+                return $existingStart->lt($appointmentEnd)
+                    && $appointmentStart->lt($existingEnd);
+            });
+
+        if ($conflict) {
             throw ValidationException::withMessages([
-                'scheduled_datetime' => 'This dentist already has an appointment at that time.',
+                'scheduled_datetime' => 'This dentist already has an overlapping appointment at that time.',
             ]);
         }
     }
@@ -154,8 +167,13 @@ class DentalAppointmentService
             ->keyBy('id');
 
         foreach ($procedures as $item) {
-            $procedure = $procedureRecords->get($item['procedure_id'])
-                ?? Procedure::findOrFail($item['procedure_id']);
+            $procedure = $procedureRecords->get($item['procedure_id']);
+
+            if (! $procedure) {
+                throw ValidationException::withMessages([
+                    'procedures' => 'A selected procedure does not exist.',
+                ]);
+            }
             $combination = $procedure->id.':'.$item['tooth_number'];
 
             $appointment->procedureEntries()->create([

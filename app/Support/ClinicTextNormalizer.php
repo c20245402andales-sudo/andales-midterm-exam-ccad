@@ -29,7 +29,7 @@ final class ClinicTextNormalizer
         return $contact;
     }
 
-    public static function procedureName(?string $value): ?string
+    public static function text(?string $value): ?string
     {
         if ($value === null) {
             return null;
@@ -38,5 +38,10 @@ final class ClinicTextNormalizer
         $plainText = trim(strip_tags($value));
 
         return preg_replace('/\s+/u', ' ', $plainText) ?? $plainText;
+    }
+
+    public static function procedureName(?string $value): ?string
+    {
+        return self::text($value);
     }
 }

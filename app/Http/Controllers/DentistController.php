@@ -53,12 +53,19 @@ class DentistController extends Controller
 
     public function show(Dentist $dentist): Response
     {
-        $dentist->load([
-            'appointments.patient',
-        ]);
+        $appointments = $dentist->appointments()
+            ->with('patient:id,patient_code,patient_name')
+            ->orderByDesc('scheduled_datetime')
+            ->paginate(10)
+            ->withQueryString();
 
         return Inertia::render('dentists/show', [
-            'dentist' => $dentist,
+            'dentist' => $dentist->only([
+                'id',
+                'dentist_name',
+                'dentist_license',
+            ]),
+            'appointments' => $appointments,
         ]);
     }
 
