@@ -1,12 +1,14 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, Pencil, Plus, Trash2, CheckCircle2, Ban } from 'lucide-react';
 import { formatPeso, sumPrices } from '@/lib/appointment-pricing';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface AppointmentEntry {
     id: number;
-    tooth_number: number;
+    tooth_number: number | null;
     unit_cost: number | string;
     procedure?: {
         procedure_name: string;
@@ -15,8 +17,14 @@ interface AppointmentEntry {
 
 interface Appointment {
     id: number;
+    appointment_code?: string | null;
     scheduled_datetime: string;
-    payment_status: 'unpaid' | 'paid' | 'partial' | string;
+    status?: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show' | string;
+    cancelled_at?: string | null;
+    cancellation_reason?: string | null;
+    cancellation_comments?: string | null;
+    completed_at?: string | null;
+    payment_status: 'unpaid' | 'paid' | 'partial' | 'cancelled' | string;
     patient?: { patient_name: string } | null;
     dentist?: { dentist_name: string } | null;
     procedure_entries: AppointmentEntry[];
@@ -61,11 +69,51 @@ function appointmentTotal(entries: AppointmentEntry[]): string {
 }
 
 export default function AppointmentsIndex({ appointments, flash }: AppointmentsPageProps) {
-    function deleteAppointment(appointment: Appointment) {
-        const patientName = appointment.patient?.patient_name ?? 'this appointment';
+    const [openDialog, setOpenDialog] = useState(false);
+    const [deletingAppointment, setDeletingAppointment] = useState<Appointment | null>(null);
+    const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
+    const [cancelReason, setCancelReason] = useState('Patient Requested Cancellation');
+    const [cancelComments, setCancelComments] = useState('');
 
-        if (confirm(`Are you sure you want to delete the appointment for ${patientName}?`)) {
-            router.delete(`/dental-appointments/${appointment.id}`);
+    function deleteAppointment(appointment: Appointment) {
+        setDeletingAppointment(appointment);
+        setOpenDialog(true);
+    }
+
+    function confirmDelete() {
+        if (deletingAppointment) {
+            router.delete(`/dental-appointments/${deletingAppointment.id}`);
+        }
+        setOpenDialog(false);
+    }
+
+    function cancelDelete() {
+        setDeletingAppointment(null);
+        setOpenDialog(false);
+    }
+
+    function submitCancellation() {
+        if (!cancelTarget) return;
+
+        router.patch(
+            `/dental-appointments/${cancelTarget.id}/cancel`,
+            {
+                cancellation_reason: cancelReason,
+                cancellation_comments: cancelComments,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setCancelTarget(null);
+                    setCancelComments('');
+                },
+            }
+        );
+    }
+
+    function completeAppointment(appointment: Appointment) {
+        if (confirm('Mark this appointment as completed and save its clinical record?')) {
+            router.patch(`/dental-appointments/${appointment.id}/complete`, {}, { preserveScroll: true });
         }
     }
 
@@ -74,17 +122,13 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
             <Head title="Appointments" />
 
             <div className="flex flex-col gap-6 p-4 md:p-8">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Appointments</h1>
-                        <p className="text-muted-foreground mt-1 text-sm">Schedule and manage dental clinic appointments.</p>
-                    </div>
+                <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-xl font-semibold text-[#176f6b]">Dental Appointments</h2>
                     <Link
                         href="/dental-appointments/create"
-                        className="bg-primary text-primary-foreground inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition hover:opacity-90"
+                        className="inline-flex items-center gap-2 rounded-md bg-[#176f6b] px-4 py-2 text-white font-medium shadow hover:bg-[#145c57] transition"
                     >
-                        <Plus size={18} />
-                        Add Appointment
+                        <Plus className="w-4 h-4" /> Add Appointment
                     </Link>
                 </div>
 
@@ -112,7 +156,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
+                        <table className="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm">
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
                                     <th className="px-5 py-4 font-medium">Patient</th>
@@ -121,6 +165,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                     <th className="px-5 py-4 font-medium">Procedures</th>
                                     <th className="px-5 py-4 font-medium">Total</th>
                                     <th className="px-5 py-4 font-medium">Payment</th>
+                                    <th className="px-5 py-4 font-medium">Status</th>
                                     <th className="px-5 py-4 text-right font-medium">Actions</th>
                                 </tr>
                             </thead>
@@ -137,8 +182,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                         {appointment.procedure_entries.map((entry) => (
                                                             <li key={entry.id}>
                                                                 {entry.procedure?.procedure_name ?? 'Procedure'}
-                                                                {' · Tooth '}
-                                                                {entry.tooth_number}
+                                                                {entry.tooth_number !== null && <>{' · Tooth '}{entry.tooth_number}</>}
                                                                 {' · '}
                                                                 {formatCost(entry.unit_cost)}
                                                             </li>
@@ -165,6 +209,19 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                 </span>
                                             </td>
                                             <td className="px-5 py-4">
+                                                <span
+                                                    className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${
+                                                        appointment.status === 'completed'
+                                                            ? 'bg-blue-100 text-blue-700'
+                                                            : appointment.status === 'cancelled'
+                                                              ? 'bg-red-100 text-red-700'
+                                                              : 'bg-green-100 text-green-700'
+                                                    }`}
+                                                >
+                                                    {appointment.status}
+                                                </span>
+                                            </td>
+                                            <td className="px-5 py-4">
                                                 <div className="flex justify-end gap-2">
                                                     <Link
                                                         href={`/dental-appointments/${appointment.id}/edit`}
@@ -174,6 +231,28 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                     >
                                                         <Pencil size={17} />
                                                     </Link>
+                                                    {appointment.status !== 'completed' && appointment.status !== 'cancelled' && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => completeAppointment(appointment)}
+                                                            title="Complete appointment"
+                                                            aria-label={`Complete appointment ${appointment.id}`}
+                                                            className="rounded-md p-2 text-green-600 transition hover:bg-green-500/10"
+                                                        >
+                                                            <CheckCircle2 size={17} />
+                                                        </button>
+                                                    )}
+                                                    {appointment.status !== 'completed' && appointment.status !== 'cancelled' && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setCancelTarget(appointment)}
+                                                            title="Cancel appointment"
+                                                            aria-label={`Cancel appointment ${appointment.id}`}
+                                                            className="rounded-md p-2 text-amber-700 transition hover:bg-amber-500/10"
+                                                        >
+                                                            <Ban size={17} />
+                                                        </button>
+                                                    )}
                                                     <button
                                                         type="button"
                                                         onClick={() => deleteAppointment(appointment)}
@@ -189,7 +268,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={7} className="text-muted-foreground px-5 py-12 text-center">
+                                        <td colSpan={8} className="text-muted-foreground px-5 py-12 text-center">
                                             <CalendarDays size={32} className="mx-auto mb-3" />
                                             No appointments have been scheduled yet.
                                         </td>
@@ -220,6 +299,87 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                         </div>
                     </div>
                 </div>
+
+                {deletingAppointment && (
+                    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Confirm Deletion</DialogTitle>
+                                <DialogDescription>
+                                    Are you sure you want to delete the appointment for {deletingAppointment.patient?.patient_name}? This action cannot be undone.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter>
+                                <button
+                                    onClick={cancelDelete}
+                                    className="inline-flex h-10 items-center justify-center rounded-md border border-muted bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted/50"
+                                >
+                                    <Ban className="mr-2 h-4 w-4" />
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={confirmDelete}
+                                    className="inline-flex h-10 items-center justify-center rounded-md bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-600"
+                                >
+                                    <CheckCircle2 className="mr-2 h-4 w-4" />
+                                    Confirm
+                                </button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                )}
+
+                <Dialog open={!!cancelTarget} onOpenChange={(open) => { if (!open) setCancelTarget(null); }}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Cancel Appointment</DialogTitle>
+                            <DialogDescription>
+                                You are about to cancel the appointment for {cancelTarget?.patient?.patient_name}.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                            <div className="grid gap-2">
+                                <label htmlFor="cancel-reason" className="text-sm font-medium">Cancellation Reason</label>
+                                <select
+                                    id="cancel-reason"
+                                    value={cancelReason}
+                                    onChange={(e) => setCancelReason(e.target.value)}
+                                    className="rounded-md border p-2 text-sm"
+                                >
+                                    <option value="Patient Requested Cancellation">Patient Requested Cancellation</option>
+                                    <option value="No Show">No Show</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div className="grid gap-2">
+                                <label htmlFor="cancel-comments" className="text-sm font-medium">Additional Comments</label>
+                                <textarea
+                                    id="cancel-comments"
+                                    value={cancelComments}
+                                    onChange={(e) => setCancelComments(e.target.value)}
+                                    className="rounded-md border p-2 text-sm"
+                                    rows={3}
+                                />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <button
+                                onClick={() => setCancelTarget(null)}
+                                className="inline-flex h-10 items-center justify-center rounded-md border border-muted bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted/50"
+                            >
+                                <Ban className="mr-2 h-4 w-4" />
+                                Nevermind
+                            </button>
+                            <button
+                                onClick={submitCancellation}
+                                className="inline-flex h-10 items-center justify-center rounded-md bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-600"
+                            >
+                                <CheckCircle2 className="mr-2 h-4 w-4" />
+                                Confirm Cancellation
+                            </button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </div>
         </AppLayout>
     );

@@ -1,4 +1,3 @@
-
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -69,11 +68,11 @@ export default function Dashboard({
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 {/* Welcome */}
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">
-                        Dental Clinic Dashboard
+                    <h1 className="text-xl font-bold tracking-tight text-[#176f6b] sm:text-2xl">
+                        Andales Dental Clinic Dashboard
                     </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Welcome! Here's an overview of your dental clinic.
+                    <p className="mt-1 text-sm text-[#647b7e]">
+                        Welcome! Here’s an overview of your dental clinic.
                     </p>
                 </div>
 

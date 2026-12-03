@@ -60,20 +60,13 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
             <Head title="Procedures" />
 
             <div className="flex flex-col gap-6 p-4 md:p-8">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Procedures</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Manage clinic procedures and their costs.
-                        </p>
-                    </div>
-
+                <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-xl font-semibold text-[#176f6b]">Procedures</h2>
                     <Link
                         href="/procedures/create"
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+                        className="inline-flex items-center gap-2 rounded-md bg-[#176f6b] px-4 py-2 text-white font-medium shadow hover:bg-[#145c57] transition"
                     >
-                        <Plus size={18} />
-                        Add Procedure
+                        <Plus className="w-4 h-4" /> Add Procedure
                     </Link>
                 </div>
 
@@ -138,7 +131,7 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
+                        <table className="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm">
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
                                     <th className="px-5 py-4 font-medium">Procedure Name</th>

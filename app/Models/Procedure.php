@@ -11,12 +11,14 @@ class Procedure extends Model
     protected $fillable = [
         'procedure_name',
         'procedure_cost',
+        'is_active',
     ];
 
     protected function casts(): array
     {
         return [
             'procedure_cost' => 'decimal:2',
+            'is_active' => 'boolean',
         ];
     }
 

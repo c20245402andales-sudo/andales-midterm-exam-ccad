@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\DentalAppointmentController;
@@ -21,6 +20,10 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('dentists', DentistController::class);
     Route::resource('procedures', ProcedureController::class);
     Route::resource('dental-appointments', DentalAppointmentController::class);
+    Route::patch('/dental-appointments/{dentalAppointment}/cancel', [DentalAppointmentController::class, 'cancel'])
+        ->name('dental-appointments.cancel');
+    Route::patch('/dental-appointments/{dentalAppointment}/complete', [DentalAppointmentController::class, 'complete'])
+        ->name('dental-appointments.complete');
 
     Route::get('/dashboard', function () {
 

@@ -62,12 +62,24 @@ export default function EditProcedure({ procedure }: EditProcedureProps) {
                             <input
                                 id="procedure_name"
                                 type="text"
+                                list="dental-service-suggestions"
                                 maxLength={150}
                                 required
                                 value={data.procedure_name}
                                 onChange={(event) => setData('procedure_name', event.target.value)}
                                 className="w-full rounded-lg border bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary"
                             />
+                            <datalist id="dental-service-suggestions">
+                                <option value="Dental Consultation" />
+                                <option value="Dental Cleaning" />
+                                <option value="Tooth Extraction" />
+                                <option value="Tooth Filling" />
+                                <option value="Root Canal Treatment" />
+                                <option value="Dental Crown" />
+                                <option value="Dental Veneer" />
+                                <option value="Teeth Whitening" />
+                                <option value="Dental X-Ray" />
+                            </datalist>
                             {errors.procedure_name && <p className="text-sm text-red-500">{errors.procedure_name}</p>}
                         </div>
 

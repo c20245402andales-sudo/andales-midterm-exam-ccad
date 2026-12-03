@@ -17,4 +17,24 @@ class Patient extends Model
     {
         return $this->hasMany(DentalAppointment::class);
     }
+
+    public function clinicalRecords(): HasMany
+    {
+        return $this->hasMany(DentalClinicalRecord::class);
+    }
+
+    public function treatmentPlans(): HasMany
+    {
+        return $this->hasMany(DentalTreatmentPlan::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(DentalPayment::class);
+    }
+
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(DentalPrescription::class);
+    }
 }

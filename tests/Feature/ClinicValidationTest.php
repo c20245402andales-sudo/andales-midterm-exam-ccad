@@ -413,6 +413,165 @@ class ClinicValidationTest extends TestCase
         }
     }
 
+    public function test_dental_consultation_saves_without_tooth_number(): void
+    {
+        $patient = Patient::create(['patient_code' => 'CON-1', 'patient_name' => 'Consult Patient', 'patient_contact' => '5551001']);
+        $dentist = Dentist::create(['dentist_name' => 'Dr. Consult', 'dentist_license' => 'LIC-CON-1']);
+        $consultation = Procedure::create(['procedure_name' => 'Dental Consultation', 'procedure_cost' => '500.00']);
+
+        $payload = [
+            'patient_id' => $patient->id,
+            'dentist_id' => $dentist->id,
+            'scheduled_datetime' => now()->addDays(2)->startOfMinute()->toDateTimeString(),
+            'payment_status' => 'paid',
+            'procedures' => [[
+                'procedure_id' => $consultation->id,
+                'tooth_number' => null,
+            ]],
+        ];
+
+        $this->postJson('/dental-appointments', $payload)
+            ->assertRedirect(route('dental-appointments.index'));
+
+        $this->assertDatabaseHas('dental_appointment_procedure', [
+            'procedure_id' => $consultation->id,
+            'tooth_number' => null,
+            'unit_cost' => '500.00',
+        ]);
+    }
+
+    public function test_dental_consultation_update_saves_without_tooth_number(): void
+    {
+        $patient = Patient::create(['patient_code' => 'CON-UPD-1', 'patient_name' => 'Consult Update Patient', 'patient_contact' => '5551004']);
+        $dentist = Dentist::create(['dentist_name' => 'Dr. Consult Update', 'dentist_license' => 'LIC-CON-UPD-1']);
+        $consultation = Procedure::create(['procedure_name' => 'Dental Consultation', 'procedure_cost' => '500.00']);
+
+        $appointment = DentalAppointment::create([
+            'patient_id' => $patient->id,
+            'dentist_id' => $dentist->id,
+            'scheduled_datetime' => now()->addDays(5)->startOfMinute()->toDateTimeString(),
+            'payment_status' => 'unpaid',
+        ]);
+
+        $payload = [
+            'patient_id' => $patient->id,
+            'dentist_id' => $dentist->id,
+            'scheduled_datetime' => now()->addDays(6)->startOfMinute()->toDateTimeString(),
+            'payment_status' => 'paid',
+            'procedures' => [[
+                'procedure_id' => $consultation->id,
+                'tooth_number' => null,
+            ]],
+        ];
+
+        $this->putJson("/dental-appointments/{$appointment->id}", $payload)
+            ->assertRedirect(route('dental-appointments.index'));
+
+        $this->assertDatabaseHas('dental_appointment_procedure', [
+            'dental_appointment_id' => $appointment->id,
+            'procedure_id' => $consultation->id,
+            'tooth_number' => null,
+        ]);
+    }
+
+    public function test_tooth_extraction_requires_a_tooth_number(): void
+    {
+        $patient = Patient::create(['patient_code' => 'EXT-1', 'patient_name' => 'Extraction Patient', 'patient_contact' => '5551002']);
+        $dentist = Dentist::create(['dentist_name' => 'Dr. Extraction', 'dentist_license' => 'LIC-EXT-1']);
+        $extraction = Procedure::create(['procedure_name' => 'Tooth Extraction', 'procedure_cost' => '1500.00']);
+
+        $payload = [
+            'patient_id' => $patient->id,
+            'dentist_id' => $dentist->id,
+            'scheduled_datetime' => now()->addDays(3)->startOfMinute()->toDateTimeString(),
+            'payment_status' => 'unpaid',
+            'procedures' => [[
+                'procedure_id' => $extraction->id,
+                'tooth_number' => null,
+            ]],
+        ];
+
+        $this->postJson('/dental-appointments', $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('procedures.0.tooth_number');
+    }
+
+    public function test_multiple_tooth_specific_procedures_retain_their_tooth_numbers(): void
+    {
+        $patient = Patient::create(['patient_code' => 'MUL-1', 'patient_name' => 'Multiple Patient', 'patient_contact' => '5551003']);
+        $dentist = Dentist::create(['dentist_name' => 'Dr. Multiple', 'dentist_license' => 'LIC-MUL-1']);
+        $extraction = Procedure::create(['procedure_name' => 'Tooth Extraction', 'procedure_cost' => '1500.00']);
+        $filling = Procedure::create(['procedure_name' => 'Tooth Filling', 'procedure_cost' => '800.00']);
+
+        $payload = [
+            'patient_id' => $patient->id,
+            'dentist_id' => $dentist->id,
+            'scheduled_datetime' => now()->addDays(4)->startOfMinute()->toDateTimeString(),
+            'payment_status' => 'partial',
+            'procedures' => [
+                ['procedure_id' => $extraction->id, 'tooth_number' => 3],
+                ['procedure_id' => $filling->id, 'tooth_number' => 14],
+            ],
+        ];
+
+        $this->postJson('/dental-appointments', $payload)
+            ->assertRedirect(route('dental-appointments.index'));
+
+        $this->assertDatabaseHas('dental_appointment_procedure', ['procedure_id' => $extraction->id, 'tooth_number' => 3]);
+        $this->assertDatabaseHas('dental_appointment_procedure', ['procedure_id' => $filling->id, 'tooth_number' => 14]);
+    }
+
+    public function test_cancellation_requires_a_reason_and_preserves_the_cancelled_appointment(): void
+    {
+        [$appointment] = $this->createAppointment(now()->addDays(7)->startOfMinute());
+
+        $this->patchJson("/dental-appointments/{$appointment->id}/cancel", [
+            'cancellation_reason' => '',
+            'cancellation_comments' => '',
+        ])->assertUnprocessable()->assertJsonValidationErrors('cancellation_reason');
+
+        $this->patchJson("/dental-appointments/{$appointment->id}/cancel", [
+            'cancellation_reason' => 'Other',
+            'cancellation_comments' => 'The patient rescheduled due to work.',
+        ])->assertRedirect(route('dental-appointments.index'));
+
+        $appointment->refresh();
+        $this->assertSame('cancelled', $appointment->status);
+        $this->assertNotNull($appointment->cancelled_at);
+    }
+
+    public function test_appointment_completion_creates_one_clinical_record(): void
+    {
+        [$appointment] = $this->createAppointment(now()->addDays(8)->startOfMinute());
+
+        $this->patchJson("/dental-appointments/{$appointment->id}/complete", [
+            'diagnosis' => 'Routine dental assessment',
+            'clinical_observations' => 'No acute complications',
+            'treatment_notes' => 'Treatment performed as scheduled',
+        ])->assertRedirect(route('dental-appointments.index'));
+
+        $this->assertDatabaseHas('dental_clinical_records', [
+            'dental_appointment_id' => $appointment->id,
+            'diagnosis' => 'Routine dental assessment',
+        ]);
+
+        $this->patchJson("/dental-appointments/{$appointment->id}/complete", [])
+            ->assertUnprocessable();
+    }
+
+    public function test_cancelled_appointment_cannot_be_completed(): void
+    {
+        [$appointment] = $this->createAppointment(now()->addDays(9)->startOfMinute());
+
+        $this->patchJson("/dental-appointments/{$appointment->id}/cancel", [
+            'cancellation_reason' => 'Patient Unavailable',
+            'cancellation_comments' => null,
+        ])->assertRedirect(route('dental-appointments.index'));
+
+        $this->patchJson("/dental-appointments/{$appointment->id}/complete", [])
+            ->assertUnprocessable();
+    }
+
     private function createAppointment(Carbon $scheduledDatetime): array
     {
         $patient = Patient::create([

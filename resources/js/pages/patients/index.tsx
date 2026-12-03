@@ -1,4 +1,3 @@
-
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -167,7 +166,7 @@ export default function PatientsIndex({
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
+                        <table className="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm">
                             <thead className="bg-gray-50 text-gray-600 dark:bg-neutral-800">
                                 <tr>
                                     <th className="px-5 py-4 font-semibold">

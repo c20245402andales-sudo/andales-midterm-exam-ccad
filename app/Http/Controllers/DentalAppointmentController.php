@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreDentalAppointmentRequest;
 use App\Http\Requests\UpdateDentalAppointmentRequest;
+use App\Http\Requests\CancelDentalAppointmentRequest;
+use App\Http\Requests\CompleteDentalAppointmentRequest;
 use App\Models\DentalAppointment;
 use App\Models\Dentist;
 use App\Models\Patient;
@@ -138,12 +140,42 @@ class DentalAppointmentController extends Controller
             ->with('success', 'Appointment deleted successfully.');
     }
 
+    /**
+     * Cancel an existing dental appointment.
+     */
+    public function cancel(
+        CancelDentalAppointmentRequest $request,
+        DentalAppointment $dentalAppointment,
+        DentalAppointmentService $service
+    ): RedirectResponse {
+        $service->cancel($dentalAppointment, $request->validated());
+
+        return redirect()
+            ->route('dental-appointments.index')
+            ->with('success', 'Appointment cancelled successfully.');
+    }
+
+    /**
+     * Complete an existing dental appointment.
+     */
+    public function complete(
+        CompleteDentalAppointmentRequest $request,
+        DentalAppointment $dentalAppointment,
+        DentalAppointmentService $service
+    ): RedirectResponse {
+        $service->complete($dentalAppointment, $request->validated());
+
+        return redirect()
+            ->route('dental-appointments.index')
+            ->with('success', 'Appointment completed successfully.');
+    }
+
     private function formOptions(): array
     {
         return [
             'patients' => Patient::orderBy('patient_name')->get(['id', 'patient_name']),
             'dentists' => Dentist::orderBy('dentist_name')->get(['id', 'dentist_name']),
-            'procedures' => Procedure::orderBy('procedure_name')->get([
+            'procedures' => Procedure::where('is_active', true)->orderBy('procedure_name')->get([
                 'id',
                 'procedure_name',
                 'procedure_cost',

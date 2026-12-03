@@ -4,7 +4,10 @@ namespace App\Http\Requests;
 
 use App\Rules\UniqueProcedureToothCombinations;
 use App\Support\AppointmentDateRestriction;
+use App\Models\Procedure;
+use App\Support\ProcedureToothRequirement;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
 
 class StoreDentalAppointmentRequest extends FormRequest
 {
@@ -48,7 +51,7 @@ class StoreDentalAppointmentRequest extends FormRequest
                 'exists:procedures,id',
             ],
             'procedures.*.tooth_number' => [
-                'required',
+                'nullable',
                 'integer',
                 'between:1,32',
             ],
@@ -76,5 +79,53 @@ class StoreDentalAppointmentRequest extends FormRequest
             'procedures.*.tooth_number.required' => 'Please enter the tooth number.',
             'procedures.*.tooth_number.between' => 'Tooth number must be between 1 and 32.',
         ];
+    }
+
+    public function prepareForValidation(): void
+    {
+        $procedures = $this->input('procedures', []);
+
+        if (! is_array($procedures)) {
+            return;
+        }
+
+        foreach ($procedures as $index => $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+
+            $procedure = Procedure::find($entry['procedure_id'] ?? null);
+
+            if ($procedure && ProcedureToothRequirement::isConsultation($procedure)) {
+                $procedures[$index]['tooth_number'] = null;
+            }
+        }
+
+        $this->merge(['procedures' => $procedures]);
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function ($validator) {
+            foreach ($this->input('procedures', []) as $index => $entry) {
+                if (! is_array($entry)) {
+                    continue;
+                }
+
+                $procedure = Procedure::find($entry['procedure_id'] ?? null);
+
+                if (! $procedure || ! ProcedureToothRequirement::requiresTooth($procedure)) {
+                    continue;
+                }
+
+                $toothNumber = filter_var($entry['tooth_number'] ?? null, FILTER_VALIDATE_INT);
+
+                if ($toothNumber === false) {
+                    $validator->errors()->add("procedures.{$index}.tooth_number", 'Please enter the tooth number for this procedure.');
+                } elseif ($toothNumber < 1 || $toothNumber > 32) {
+                    $validator->errors()->add("procedures.{$index}.tooth_number", 'Tooth number must be between 1 and 32.');
+                }
+            }
+        });
     }
 }

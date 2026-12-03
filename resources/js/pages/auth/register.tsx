@@ -49,6 +49,7 @@ export default function Register() {
                             onChange={(e) => setData('name', e.target.value)}
                             disabled={processing}
                             placeholder="Full name"
+                            className="rounded-md border border-gray-300 px-3 py-2 focus:border-[#176f6b] focus:ring-[#176f6b]"
                         />
                         <InputError message={errors.name} className="mt-2" />
                     </div>
@@ -65,8 +66,9 @@ export default function Register() {
                             onChange={(e) => setData('email', e.target.value)}
                             disabled={processing}
                             placeholder="email@example.com"
+                            className="rounded-md border border-gray-300 px-3 py-2 focus:border-[#176f6b] focus:ring-[#176f6b]"
                         />
-                        <InputError message={errors.email} />
+                        <InputError message={errors.email} className="mt-2" />
                     </div>
 
                     <div className="grid gap-2">
@@ -80,13 +82,14 @@ export default function Register() {
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
                             disabled={processing}
-                            placeholder="Password"
+                            placeholder="••••••••"
+                            className="rounded-md border border-gray-300 px-3 py-2 focus:border-[#176f6b] focus:ring-[#176f6b]"
                         />
-                        <InputError message={errors.password} />
+                        <InputError message={errors.password} className="mt-2" />
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="password_confirmation">Confirm password</Label>
+                        <Label htmlFor="password_confirmation">Confirm Password</Label>
                         <Input
                             id="password_confirmation"
                             type="password"
@@ -96,24 +99,24 @@ export default function Register() {
                             value={data.password_confirmation}
                             onChange={(e) => setData('password_confirmation', e.target.value)}
                             disabled={processing}
-                            placeholder="Confirm password"
+                            placeholder="••••••••"
+                            className="rounded-md border border-gray-300 px-3 py-2 focus:border-[#176f6b] focus:ring-[#176f6b]"
                         />
-                        <InputError message={errors.password_confirmation} />
+                        <InputError message={errors.password_confirmation} className="mt-2" />
                     </div>
-
-                    <Button type="submit" className="mt-2 w-full" tabIndex={5} disabled={processing}>
-                        {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                        Create account
-                    </Button>
                 </div>
-
-                <div className="text-muted-foreground text-center text-sm">
-                    Already have an account?{' '}
-                    <TextLink href={route('login')} tabIndex={6}>
-                        Log in
-                    </TextLink>
-                </div>
+                <Button type="submit" className="mt-4 bg-[#176f6b] hover:bg-[#145c57] text-white font-semibold rounded-md transition" disabled={processing}>
+                    {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                    Create account
+                </Button>
             </form>
+
+            <div className="text-muted-foreground text-center text-sm">
+                Already have an account?{' '}
+                <TextLink href={route('login')} tabIndex={6}>
+                    Log in
+                </TextLink>
+            </div>
         </AuthLayout>
     );
 }

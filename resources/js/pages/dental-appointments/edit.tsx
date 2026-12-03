@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarDays, Plus, Save, Trash2 } from 'lucide-react';
 import { type FormEvent } from 'react';
 import { appointmentDateLimits } from '@/lib/appointment-date';
 import { formatPeso, sumPrices } from '@/lib/appointment-pricing';
+import { procedureRequiresTooth } from '@/lib/procedure-tooth';
 
 interface PatientOption {
     id: number;
@@ -25,7 +26,7 @@ interface ProcedureOption {
 interface ExistingProcedureEntry {
     id: number;
     procedure_id: number;
-    tooth_number: number;
+    tooth_number: number | null;
     unit_cost: number | string;
     procedure?: { procedure_name: string } | null;
 }
@@ -61,8 +62,8 @@ export default function EditAppointment({ appointment, patients, dentists, proce
         payment_status: appointment.payment_status,
         procedures: appointment.procedure_entries.map((entry) => ({
             procedure_id: String(entry.procedure_id),
-            tooth_number: String(entry.tooth_number),
-            original_tooth_number: String(entry.tooth_number),
+            tooth_number: entry.tooth_number === null ? '' : String(entry.tooth_number),
+            original_tooth_number: entry.tooth_number === null ? '' : String(entry.tooth_number),
             original_procedure_id: String(entry.procedure_id),
             original_unit_cost: Number(entry.unit_cost),
             unit_cost: Number(entry.unit_cost),
@@ -77,7 +78,8 @@ export default function EditAppointment({ appointment, patients, dentists, proce
             ? {
                 ...entry,
                 procedure_id: procedureId,
-                unit_cost: procedureId === entry.original_procedure_id && entry.tooth_number === entry.original_tooth_number
+                tooth_number: selected && !procedureRequiresTooth(selected.procedure_name) ? '' : entry.tooth_number,
+                unit_cost: procedureId === entry.original_procedure_id && (selected && !procedureRequiresTooth(selected.procedure_name) ? '' : entry.tooth_number) === entry.original_tooth_number
                     ? entry.original_unit_cost
                     : selected ? Number(selected.procedure_cost) : 0,
             }
@@ -99,7 +101,14 @@ export default function EditAppointment({ appointment, patients, dentists, proce
     }
 
     function addProcedure() {
-        setData('procedures', [...data.procedures, { procedure_id: '', tooth_number: '', unit_cost: 0 }]);
+        setData('procedures', [...data.procedures, {
+            procedure_id: '',
+            tooth_number: '',
+            original_tooth_number: '',
+            original_procedure_id: '',
+            original_unit_cost: 0,
+            unit_cost: 0,
+        }]);
     }
 
     function removeProcedure(index: number) {
@@ -112,10 +121,16 @@ export default function EditAppointment({ appointment, patients, dentists, proce
         event.preventDefault();
         transform((formData) => ({
             ...formData,
-            procedures: formData.procedures.map(({ procedure_id, tooth_number }) => ({
-                procedure_id,
-                tooth_number,
-            })),
+            procedures: formData.procedures.map(({ procedure_id, tooth_number }) => {
+                const procedure = procedures.find((item) => String(item.id) === procedure_id);
+
+                return {
+                    procedure_id,
+                    tooth_number: procedure && procedureRequiresTooth(procedure.procedure_name)
+                        ? tooth_number
+                        : null,
+                };
+            }),
         }));
         put(`/dental-appointments/${appointment.id}`);
     }
@@ -200,8 +215,31 @@ export default function EditAppointment({ appointment, patients, dentists, proce
                                     </div>
                                     <div className="space-y-2">
                                         <label htmlFor={`tooth-${index}`} className="text-sm font-medium">Tooth</label>
-                                        <input id={`tooth-${index}`} type="number" min="1" max="32" step="1" required value={entry.tooth_number} onChange={(event) => updateTooth(index, event.target.value)} className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm" />
-                                        {procedureErrors[`procedures.${index}.tooth_number`] && <p className="text-sm text-red-500">{procedureErrors[`procedures.${index}.tooth_number`]}</p>}
+                                        {(() => {
+                                            const procedure = procedures.find((item) => String(item.id) === entry.procedure_id);
+                                            const requiresTooth = !!procedure && procedureRequiresTooth(procedure.procedure_name);
+
+                                            if (!requiresTooth) {
+                                                return <p className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">Not required</p>;
+                                            }
+
+                                            return (
+                                                <>
+                                                    <input
+                                                        id={`tooth-${index}`}
+                                                        type="number"
+                                                        min="1"
+                                                        max="32"
+                                                        step="1"
+                                                        required
+                                                        value={entry.tooth_number}
+                                                        onChange={(event) => updateTooth(index, event.target.value)}
+                                                        className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm"
+                                                    />
+                                                    {procedureErrors[`procedures.${index}.tooth_number`] && <p className="text-sm text-red-500">{procedureErrors[`procedures.${index}.tooth_number`]}</p>}
+                                                </>
+                                            );
+                                        })()}
                                     </div>
                                     <div className="space-y-2">
                                         <span className="block text-sm font-medium">Unit Cost</span>

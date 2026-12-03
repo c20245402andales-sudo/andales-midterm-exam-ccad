@@ -150,9 +150,88 @@
 @layer base {
     * {
         @apply border-border;
+        box-sizing: border-box;
+    }
+
+    html,
+    body,
+    #app {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
     }
 
     body {
         @apply bg-background text-foreground;
+        overflow-x: hidden;
     }
+
+    img,
+    svg,
+    video,
+    canvas {
+        max-width: 100%;
+    }
+
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 767px) {
+    input,
+    select,
+    textarea,
+    button {
+        font-size: 16px;
+    }
+
+    button,
+    [role="button"] {
+        min-height: 44px;
+    }
+
+    .overflow-x-auto,
+    [data-sidebar="sidebar"] {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .overflow-x-auto {
+        max-width: 100%;
+    }
+
+    table {
+        width: 100%;
+        min-width: 640px;
+    }
+
+    td,
+    th {
+        vertical-align: middle;
+    }
+}
+
+@media (max-width: 374px) {
+    [data-slot="sidebar-inset"] {
+        min-width: 0;
+    }
+
+    .p-4 {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
+
+main,
+[data-slot="sidebar-inset"] {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.overflow-x-auto {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
 }
