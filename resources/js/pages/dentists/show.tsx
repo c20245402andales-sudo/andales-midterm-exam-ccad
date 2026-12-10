@@ -1,14 +1,6 @@
-
-import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import {
-    ArrowLeft,
-    Pencil,
-    Stethoscope,
-    CalendarDays,
-    User,
-    CreditCard,
-} from 'lucide-react';
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, CalendarDays, CreditCard, Pencil, Stethoscope, User } from 'lucide-react';
 
 interface Appointment {
     id: number;
@@ -47,7 +39,7 @@ export default function ShowDentist({ dentist, appointments }: Props) {
                 <div>
                     <Link
                         href="/dentists"
-                        className="mb-4 inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
+                        className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-2 text-sm transition"
                     >
                         <ArrowLeft size={16} />
                         Back to Dentists
@@ -55,17 +47,13 @@ export default function ShowDentist({ dentist, appointments }: Props) {
 
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight">
-                                Dentist Details
-                            </h1>
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                View dentist information and appointment history.
-                            </p>
+                            <h1 className="text-2xl font-bold tracking-tight">Dentist Details</h1>
+                            <p className="text-muted-foreground mt-1 text-sm">View dentist information and appointment history.</p>
                         </div>
 
                         <Link
                             href={`/dentists/${dentist.id}/edit`}
-                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+                            className="bg-primary text-primary-foreground inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition hover:opacity-90"
                         >
                             <Pencil size={17} />
                             Edit Dentist
@@ -73,52 +61,42 @@ export default function ShowDentist({ dentist, appointments }: Props) {
                     </div>
                 </div>
 
-                <div className="rounded-xl border bg-card p-6">
+                <div className="bg-card rounded-xl border p-6">
                     <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                        <div className="bg-primary/10 text-primary flex h-20 w-20 items-center justify-center rounded-2xl">
                             <Stethoscope size={36} />
                         </div>
 
                         <div>
-                            <h2 className="text-xl font-bold">
-                                {dentist.dentist_name}
-                            </h2>
+                            <h2 className="text-xl font-bold">{dentist.dentist_name}</h2>
 
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                License Number: {dentist.dentist_license}
-                            </p>
+                            <p className="text-muted-foreground mt-1 text-sm">License Number: {dentist.dentist_license}</p>
                         </div>
                     </div>
 
                     <div className="mt-6 grid gap-4 border-t pt-6 sm:grid-cols-2">
-                        <div className="rounded-lg bg-muted/40 p-4">
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <div className="bg-muted/40 rounded-lg p-4">
+                            <div className="text-muted-foreground flex items-center gap-2 text-sm">
                                 <CreditCard size={17} />
                                 License Number
                             </div>
-                            <p className="mt-2 font-semibold">
-                                {dentist.dentist_license}
-                            </p>
+                            <p className="mt-2 font-semibold">{dentist.dentist_license}</p>
                         </div>
 
-                        <div className="rounded-lg bg-muted/40 p-4">
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <div className="bg-muted/40 rounded-lg p-4">
+                            <div className="text-muted-foreground flex items-center gap-2 text-sm">
                                 <CalendarDays size={17} />
                                 Total Appointments
                             </div>
-                            <p className="mt-2 text-2xl font-bold">
-                                {appointments.total}
-                            </p>
+                            <p className="mt-2 text-2xl font-bold">{appointments.total}</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="rounded-xl border bg-card">
+                <div className="bg-card rounded-xl border">
                     <div className="border-b p-5">
                         <h2 className="font-semibold">Appointment History</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Patients and appointments assigned to this dentist.
-                        </p>
+                        <p className="text-muted-foreground mt-1 text-sm">Patients and appointments assigned to this dentist.</p>
                     </div>
 
                     <div className="overflow-x-auto">
@@ -137,27 +115,20 @@ export default function ShowDentist({ dentist, appointments }: Props) {
                                         <tr key={appointment.id}>
                                             <td className="px-5 py-4">
                                                 <div className="flex items-center gap-2">
-                                                    <User
-                                                        size={17}
-                                                        className="text-muted-foreground"
-                                                    />
+                                                    <User size={17} className="text-muted-foreground" />
                                                     <div>
-                                                        <p className="font-medium">
-                                                            {appointment.patient?.patient_name ?? 'Unknown Patient'}
-                                                        </p>
-                                                        <p className="text-xs text-muted-foreground">
+                                                        <p className="font-medium">{appointment.patient?.patient_name ?? 'Unknown Patient'}</p>
+                                                        <p className="text-muted-foreground text-xs">
                                                             {appointment.patient?.patient_code ?? 'No patient code'}
                                                         </p>
                                                     </div>
                                                 </div>
                                             </td>
 
-                                            <td className="px-5 py-4">
-                                                {appointment.scheduled_datetime}
-                                            </td>
+                                            <td className="px-5 py-4">{appointment.scheduled_datetime}</td>
 
                                             <td className="px-5 py-4">
-                                                <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium capitalize">
+                                                <span className="bg-muted rounded-full px-3 py-1 text-xs font-medium capitalize">
                                                     {appointment.payment_status}
                                                 </span>
                                             </td>
@@ -165,10 +136,7 @@ export default function ShowDentist({ dentist, appointments }: Props) {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td
-                                            colSpan={3}
-                                            className="px-5 py-12 text-center text-muted-foreground"
-                                        >
+                                        <td colSpan={3} className="text-muted-foreground px-5 py-12 text-center">
                                             This dentist has no appointments yet.
                                         </td>
                                     </tr>
@@ -179,10 +147,16 @@ export default function ShowDentist({ dentist, appointments }: Props) {
                     {(appointments.prev_page_url || appointments.next_page_url) && (
                         <div className="flex justify-between border-t px-5 py-4">
                             {appointments.prev_page_url ? (
-                                <Link href={appointments.prev_page_url} preserveScroll className="text-sm text-primary hover:underline">Previous</Link>
-                            ) : <span />}
+                                <Link href={appointments.prev_page_url} preserveScroll className="text-primary text-sm hover:underline">
+                                    Previous
+                                </Link>
+                            ) : (
+                                <span />
+                            )}
                             {appointments.next_page_url && (
-                                <Link href={appointments.next_page_url} preserveScroll className="text-sm text-primary hover:underline">Next</Link>
+                                <Link href={appointments.next_page_url} preserveScroll className="text-primary text-sm hover:underline">
+                                    Next
+                                </Link>
                             )}
                         </div>
                     )}

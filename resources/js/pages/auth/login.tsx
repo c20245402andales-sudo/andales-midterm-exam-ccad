@@ -72,7 +72,7 @@ export default function Login({ status }: LoginProps) {
                         <InputError message={errors.password} />
                     </div>
                 </div>
-                <Button type="submit" className="mt-4 bg-[#176f6b] hover:bg-[#145c57] text-white font-semibold rounded-md transition">
+                <Button type="submit" className="mt-4 rounded-md bg-[#176f6b] font-semibold text-white transition hover:bg-[#145c57]">
                     {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                     Log in
                 </Button>

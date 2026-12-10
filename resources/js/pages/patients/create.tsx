@@ -1,14 +1,9 @@
-
 import AppLayout from '@/layouts/app-layout';
+import { normalizePatientContactInput, PHILIPPINE_MOBILE_NUMBER_MESSAGE, PHILIPPINE_MOBILE_NUMBER_PATTERN } from '@/lib/patient-contact';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft, UserPlus, Save } from 'lucide-react';
+import { ArrowLeft, Save, UserPlus } from 'lucide-react';
 import { FormEvent } from 'react';
-import {
-    normalizePatientContactInput,
-    PHILIPPINE_MOBILE_NUMBER_MESSAGE,
-    PHILIPPINE_MOBILE_NUMBER_PATTERN,
-} from '@/lib/patient-contact';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
@@ -22,9 +17,7 @@ export default function CreatePatient() {
         patient_name: '',
         patient_contact: '',
     });
-    const contactIsInvalid =
-        data.patient_contact.length > 0 &&
-        !PHILIPPINE_MOBILE_NUMBER_PATTERN.test(data.patient_contact);
+    const contactIsInvalid = data.patient_contact.length > 0 && !PHILIPPINE_MOBILE_NUMBER_PATTERN.test(data.patient_contact);
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -38,21 +31,16 @@ export default function CreatePatient() {
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div>
-                    <Link
-                        href="/patients"
-                        className="mb-4 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600"
-                    >
+                    <Link href="/patients" className="mb-4 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600">
                         <ArrowLeft size={16} />
                         Back to Patients
                     </Link>
 
                     <h1 className="text-2xl font-bold">Add New Patient</h1>
-                    <p className="mt-1 text-sm text-gray-500">
-                        Enter the patient's information below.
-                    </p>
+                    <p className="mt-1 text-sm text-gray-500">Enter the patient's information below.</p>
                 </div>
 
-                <div className="mx-auto w-full max-w-3xl rounded-xl border bg-white p-6 shadow-sm dark:bg-neutral-900 md:p-8">
+                <div className="mx-auto w-full max-w-3xl rounded-xl border bg-white p-6 shadow-sm md:p-8 dark:bg-neutral-900">
                     <div className="mb-6 flex items-center gap-3 border-b pb-5">
                         <div className="rounded-lg bg-blue-100 p-3 text-blue-700">
                             <UserPlus size={24} />
@@ -60,9 +48,7 @@ export default function CreatePatient() {
 
                         <div>
                             <h2 className="font-semibold">Patient Information</h2>
-                            <p className="text-sm text-gray-500">
-                                All fields are required.
-                            </p>
+                            <p className="text-sm text-gray-500">All fields are required.</p>
                         </div>
                     </div>
 
@@ -83,11 +69,7 @@ export default function CreatePatient() {
                                 className="w-full rounded-lg border px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             />
 
-                            {errors.patient_code && (
-                                <p className="mt-1 text-sm text-red-600">
-                                    {errors.patient_code}
-                                </p>
-                            )}
+                            {errors.patient_code && <p className="mt-1 text-sm text-red-600">{errors.patient_code}</p>}
                         </div>
 
                         <div>
@@ -107,11 +89,7 @@ export default function CreatePatient() {
                                 className="w-full rounded-lg border px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             />
 
-                            {errors.patient_name && (
-                                <p className="mt-1 text-sm text-red-600">
-                                    {errors.patient_name}
-                                </p>
-                            )}
+                            {errors.patient_name && <p className="mt-1 text-sm text-red-600">{errors.patient_name}</p>}
                         </div>
 
                         <div>
@@ -130,12 +108,7 @@ export default function CreatePatient() {
                                 title={PHILIPPINE_MOBILE_NUMBER_MESSAGE}
                                 required
                                 value={data.patient_contact}
-                                onChange={(event) =>
-                                    setData(
-                                        'patient_contact',
-                                        normalizePatientContactInput(event.target.value),
-                                    )
-                                }
+                                onChange={(event) => setData('patient_contact', normalizePatientContactInput(event.target.value))}
                                 aria-invalid={Boolean(errors.patient_contact) || contactIsInvalid}
                                 aria-describedby="patient_contact_error"
                                 placeholder="Example: 09123456789"
@@ -150,10 +123,7 @@ export default function CreatePatient() {
                         </div>
 
                         <div className="flex flex-col-reverse justify-end gap-3 border-t pt-5 sm:flex-row">
-                            <Link
-                                href="/patients"
-                                className="rounded-lg border px-5 py-3 text-center text-sm font-medium hover:bg-gray-50"
-                            >
+                            <Link href="/patients" className="rounded-lg border px-5 py-3 text-center text-sm font-medium hover:bg-gray-50">
                                 Cancel
                             </Link>
 

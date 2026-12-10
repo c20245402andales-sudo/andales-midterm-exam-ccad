@@ -60,13 +60,13 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
             <Head title="Procedures" />
 
             <div className="flex flex-col gap-6 p-4 md:p-8">
-                <div className="flex items-center justify-between mb-6">
+                <div className="mb-6 flex items-center justify-between">
                     <h2 className="text-xl font-semibold text-[#176f6b]">Procedures</h2>
                     <Link
                         href="/procedures/create"
-                        className="inline-flex items-center gap-2 rounded-md bg-[#176f6b] px-4 py-2 text-white font-medium shadow hover:bg-[#145c57] transition"
+                        className="inline-flex items-center gap-2 rounded-md bg-[#176f6b] px-4 py-2 font-medium text-white shadow transition hover:bg-[#145c57]"
                     >
-                        <Plus className="w-4 h-4" /> Add Procedure
+                        <Plus className="h-4 w-4" /> Add Procedure
                     </Link>
                 </div>
 
@@ -83,20 +83,20 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-xl border bg-card p-5">
+                    <div className="bg-card rounded-xl border p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-muted-foreground">Total Procedures</p>
+                                <p className="text-muted-foreground text-sm">Total Procedures</p>
                                 <h2 className="mt-2 text-3xl font-bold">{procedures.total}</h2>
                             </div>
                             <ClipboardList size={24} className="text-primary" />
                         </div>
                     </div>
 
-                    <div className="rounded-xl border bg-card p-5">
+                    <div className="bg-card rounded-xl border p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-muted-foreground">Procedures on This Page</p>
+                                <p className="text-muted-foreground text-sm">Procedures on This Page</p>
                                 <h2 className="mt-2 text-3xl font-bold">{procedures.data.length}</h2>
                             </div>
                             <ClipboardList size={24} className="text-primary" />
@@ -104,11 +104,11 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
                     </div>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border bg-card">
+                <div className="bg-card overflow-hidden rounded-xl border">
                     <div className="flex flex-col gap-4 border-b p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h2 className="font-semibold">Procedure Records</h2>
-                            <p className="text-sm text-muted-foreground">View and manage clinic procedures.</p>
+                            <p className="text-muted-foreground text-sm">View and manage clinic procedures.</p>
                         </div>
 
                         <form onSubmit={submitSearch} className="flex w-full gap-2 sm:max-w-xs">
@@ -118,12 +118,12 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
                                 onChange={(event) => setSearch(event.target.value)}
                                 placeholder="Search procedures..."
                                 aria-label="Search procedures"
-                                className="min-w-0 flex-1 rounded-lg border bg-background px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+                                className="bg-background focus:ring-primary min-w-0 flex-1 rounded-lg border px-4 py-2 text-sm outline-none focus:ring-2"
                             />
                             <button
                                 type="submit"
                                 aria-label="Search"
-                                className="inline-flex items-center justify-center rounded-lg border px-3 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                                className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex items-center justify-center rounded-lg border px-3 transition"
                             >
                                 <Search size={18} />
                             </button>
@@ -131,7 +131,7 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm">
+                        <table className="min-w-full divide-y divide-gray-200 overflow-hidden rounded-lg shadow-sm">
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
                                     <th className="px-5 py-4 font-medium">Procedure Name</th>
@@ -141,36 +141,38 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
                                 </tr>
                             </thead>
                             <tbody className="divide-y">
-                                {procedures.data.length > 0 ? procedures.data.map((procedure) => (
-                                    <tr key={procedure.id} className="transition hover:bg-muted/30">
-                                        <td className="px-5 py-4 font-medium">{procedure.procedure_name}</td>
-                                        <td className="px-5 py-4">{Number(procedure.procedure_cost).toFixed(2)}</td>
-                                        <td className="px-5 py-4">{procedure.appointment_entries_count}</td>
-                                        <td className="px-5 py-4">
-                                            <div className="flex justify-end gap-2">
-                                                <Link
-                                                    href={`/procedures/${procedure.id}/edit`}
-                                                    title="Edit procedure"
-                                                    aria-label={`Edit ${procedure.procedure_name}`}
-                                                    className="rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-                                                >
-                                                    <Pencil size={17} />
-                                                </Link>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => deleteProcedure(procedure)}
-                                                    title="Delete procedure"
-                                                    aria-label={`Delete ${procedure.procedure_name}`}
-                                                    className="rounded-md p-2 text-red-500 transition hover:bg-red-500/10"
-                                                >
-                                                    <Trash2 size={17} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                )) : (
+                                {procedures.data.length > 0 ? (
+                                    procedures.data.map((procedure) => (
+                                        <tr key={procedure.id} className="hover:bg-muted/30 transition">
+                                            <td className="px-5 py-4 font-medium">{procedure.procedure_name}</td>
+                                            <td className="px-5 py-4">{Number(procedure.procedure_cost).toFixed(2)}</td>
+                                            <td className="px-5 py-4">{procedure.appointment_entries_count}</td>
+                                            <td className="px-5 py-4">
+                                                <div className="flex justify-end gap-2">
+                                                    <Link
+                                                        href={`/procedures/${procedure.id}/edit`}
+                                                        title="Edit procedure"
+                                                        aria-label={`Edit ${procedure.procedure_name}`}
+                                                        className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-md p-2 transition"
+                                                    >
+                                                        <Pencil size={17} />
+                                                    </Link>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => deleteProcedure(procedure)}
+                                                        title="Delete procedure"
+                                                        aria-label={`Delete ${procedure.procedure_name}`}
+                                                        className="rounded-md p-2 text-red-500 transition hover:bg-red-500/10"
+                                                    >
+                                                        <Trash2 size={17} />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
                                     <tr>
-                                        <td colSpan={4} className="px-5 py-12 text-center text-muted-foreground">
+                                        <td colSpan={4} className="text-muted-foreground px-5 py-12 text-center">
                                             {initialSearch ? 'No procedures match your search.' : 'No procedures have been added yet.'}
                                         </td>
                                     </tr>
@@ -180,8 +182,9 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
                     </div>
 
                     <div className="flex flex-col gap-3 border-t p-5 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-sm text-muted-foreground">
-                            Showing {procedures.data.length} of {procedures.total}{initialSearch ? ' matching' : ''} procedures
+                        <p className="text-muted-foreground text-sm">
+                            Showing {procedures.data.length} of {procedures.total}
+                            {initialSearch ? ' matching' : ''} procedures
                         </p>
                         <div className="flex flex-wrap gap-1">
                             {procedures.links.map((link, index) => (
@@ -191,9 +194,7 @@ export default function ProceduresIndex({ procedures, search: initialSearch, fla
                                     disabled={!link.url}
                                     onClick={() => link.url && router.visit(link.url)}
                                     className={`rounded-md border px-3 py-2 text-xs ${
-                                        link.active
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : 'bg-background hover:bg-muted'
+                                        link.active ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted'
                                     } disabled:cursor-not-allowed disabled:opacity-40`}
                                 >
                                     {paginationLabel(link.label)}

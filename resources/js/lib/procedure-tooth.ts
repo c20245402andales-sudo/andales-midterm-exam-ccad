@@ -5,13 +5,5 @@ export function procedureRequiresTooth(procedureName: string): boolean {
         return false;
     }
 
-    return [
-        'tooth',
-        'extraction',
-        'filling',
-        'root canal',
-        'crown',
-        'veneer',
-        'implant',
-    ].some((keyword) => name.includes(keyword));
+    return ['tooth', 'extraction', 'filling', 'root canal', 'crown', 'veneer', 'implant'].some((keyword) => name.includes(keyword));
 }

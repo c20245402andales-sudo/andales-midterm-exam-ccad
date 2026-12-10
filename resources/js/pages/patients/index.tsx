@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { Search, Plus, Users, Pencil, Trash2, Eye } from 'lucide-react';
+import { Eye, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 interface Patient {
@@ -42,12 +42,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function PatientsIndex({
-    patients,
-    search: initialSearch,
-    flash,
-    errors = {},
-}: PatientProps) {
+export default function PatientsIndex({ patients, search: initialSearch, flash, errors = {} }: PatientProps) {
     const [search, setSearch] = useState(initialSearch);
 
     function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -84,12 +79,8 @@ export default function PatientsIndex({
                 {/* Page Header */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight">
-                            Patient Management
-                        </h1>
-                        <p className="mt-1 text-sm text-gray-500">
-                            Manage your dental clinic's patient records.
-                        </p>
+                        <h1 className="text-2xl font-bold tracking-tight">Patient Management</h1>
+                        <p className="mt-1 text-sm text-gray-500">Manage your dental clinic's patient records.</p>
                     </div>
 
                     <Link
@@ -105,26 +96,18 @@ export default function PatientsIndex({
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div className="rounded-xl border bg-white p-5 shadow-sm dark:bg-neutral-900">
                         <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium text-gray-500">
-                                Total Patients
-                            </p>
+                            <p className="text-sm font-medium text-gray-500">Total Patients</p>
                             <Users className="text-blue-600" size={22} />
                         </div>
 
-                        <p className="mt-3 text-3xl font-bold">
-                            {patients.total}
-                        </p>
+                        <p className="mt-3 text-3xl font-bold">{patients.total}</p>
 
-                        <p className="mt-1 text-xs text-gray-500">
-                            Registered patient records
-                        </p>
+                        <p className="mt-1 text-xs text-gray-500">Registered patient records</p>
                     </div>
 
                     <div className="rounded-xl border bg-white p-5 shadow-sm dark:bg-neutral-900">
                         <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium text-gray-500">
-                                Current Page
-                            </p>
+                            <p className="text-sm font-medium text-gray-500">Current Page</p>
                             <Users className="text-green-600" size={22} />
                         </div>
 
@@ -132,9 +115,7 @@ export default function PatientsIndex({
                             {patients.current_page} / {patients.last_page}
                         </p>
 
-                        <p className="mt-1 text-xs text-gray-500">
-                            Patient record pages
-                        </p>
+                        <p className="mt-1 text-xs text-gray-500">Patient record pages</p>
                     </div>
                 </div>
 
@@ -142,12 +123,8 @@ export default function PatientsIndex({
                 <div className="overflow-hidden rounded-xl border bg-white shadow-sm dark:bg-neutral-900">
                     <div className="flex flex-col justify-between gap-4 border-b p-5 sm:flex-row sm:items-center">
                         <div>
-                            <h2 className="text-lg font-semibold">
-                                Patient Records
-                            </h2>
-                            <p className="text-sm text-gray-500">
-                                View and manage registered patients.
-                            </p>
+                            <h2 className="text-lg font-semibold">Patient Records</h2>
+                            <p className="text-sm text-gray-500">View and manage registered patients.</p>
                         </div>
 
                         <form onSubmit={submitSearch} className="flex w-full gap-2 sm:max-w-xs">
@@ -166,45 +143,26 @@ export default function PatientsIndex({
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm">
+                        <table className="min-w-full divide-y divide-gray-200 overflow-hidden rounded-lg shadow-sm">
                             <thead className="bg-gray-50 text-gray-600 dark:bg-neutral-800">
                                 <tr>
-                                    <th className="px-5 py-4 font-semibold">
-                                        Patient Code
-                                    </th>
-                                    <th className="px-5 py-4 font-semibold">
-                                        Patient Name
-                                    </th>
-                                    <th className="px-5 py-4 font-semibold">
-                                        Contact
-                                    </th>
-                                    <th className="px-5 py-4 font-semibold">
-                                        Appointments
-                                    </th>
-                                    <th className="px-5 py-4 text-right font-semibold">
-                                        Actions
-                                    </th>
+                                    <th className="px-5 py-4 font-semibold">Patient Code</th>
+                                    <th className="px-5 py-4 font-semibold">Patient Name</th>
+                                    <th className="px-5 py-4 font-semibold">Contact</th>
+                                    <th className="px-5 py-4 font-semibold">Appointments</th>
+                                    <th className="px-5 py-4 text-right font-semibold">Actions</th>
                                 </tr>
                             </thead>
 
                             <tbody className="divide-y">
                                 {patients.data.length > 0 ? (
                                     patients.data.map((patient) => (
-                                        <tr
-                                            key={patient.id}
-                                            className="hover:bg-gray-50 dark:hover:bg-neutral-800"
-                                        >
-                                            <td className="px-5 py-4 font-medium">
-                                                {patient.patient_code}
-                                            </td>
+                                        <tr key={patient.id} className="hover:bg-gray-50 dark:hover:bg-neutral-800">
+                                            <td className="px-5 py-4 font-medium">{patient.patient_code}</td>
 
-                                            <td className="px-5 py-4">
-                                                {patient.patient_name}
-                                            </td>
+                                            <td className="px-5 py-4">{patient.patient_name}</td>
 
-                                            <td className="px-5 py-4">
-                                                {patient.patient_contact}
-                                            </td>
+                                            <td className="px-5 py-4">{patient.patient_contact}</td>
 
                                             <td className="px-5 py-4">
                                                 <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">
@@ -247,14 +205,8 @@ export default function PatientsIndex({
                                     ))
                                 ) : (
                                     <tr>
-                                        <td
-                                            colSpan={5}
-                                            className="px-5 py-16 text-center"
-                                        >
-                                            <Users
-                                                size={36}
-                                                className="mx-auto text-gray-400"
-                                            />
+                                        <td colSpan={5} className="px-5 py-16 text-center">
+                                            <Users size={36} className="mx-auto text-gray-400" />
 
                                             <p className="mt-3 font-semibold">
                                                 {initialSearch ? 'No patients match your search.' : 'No patients found'}
@@ -273,7 +225,8 @@ export default function PatientsIndex({
                     {/* Pagination */}
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t p-5">
                         <p className="text-sm text-gray-500">
-                            Showing {patients.data.length} of {patients.total}{initialSearch ? ' matching' : ''} patients
+                            Showing {patients.data.length} of {patients.total}
+                            {initialSearch ? ' matching' : ''} patients
                         </p>
 
                         <div className="flex flex-wrap gap-2">
@@ -284,9 +237,7 @@ export default function PatientsIndex({
                                     disabled={!link.url}
                                     onClick={() => link.url && router.visit(link.url)}
                                     className={`rounded-lg border px-3 py-2 text-xs ${
-                                        link.active
-                                            ? 'border-blue-600 bg-blue-600 text-white'
-                                            : 'hover:bg-gray-100'
+                                        link.active ? 'border-blue-600 bg-blue-600 text-white' : 'hover:bg-gray-100'
                                     } disabled:cursor-not-allowed disabled:opacity-40`}
                                 >
                                     {paginationLabel(link.label)}

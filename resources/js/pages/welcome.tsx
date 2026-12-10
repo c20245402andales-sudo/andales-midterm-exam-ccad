@@ -34,10 +34,7 @@ export default function Welcome() {
                     content="Andales Dental Clinic brings patient records, the dental team, procedures, and appointments together in one clear clinic experience."
                 />
                 <link rel="preconnect" href="https://fonts.bunny.net" />
-                <link
-                    href="https://fonts.bunny.net/css?family=dm-serif-display:400|instrument-sans:400,500,600,700"
-                    rel="stylesheet"
-                />
+                <link href="https://fonts.bunny.net/css?family=dm-serif-display:400|instrument-sans:400,500,600,700" rel="stylesheet" />
                 <link rel="preconnect" href="https://images.unsplash.com" />
             </Head>
 
@@ -49,12 +46,8 @@ export default function Welcome() {
                                 <AppLogoIcon className="size-5" aria-hidden="true" />
                             </span>
                             <span className="leading-tight">
-                                <span className="block text-sm font-semibold text-[#173137] sm:text-base">
-                                    Andales Dental Clinic
-                                </span>
-                                <span className="mt-1 hidden text-xs text-[#647b7e] sm:block">
-                                    Dental care, thoughtfully connected
-                                </span>
+                                <span className="block text-sm font-semibold text-[#173137] sm:text-base">Andales Dental Clinic</span>
+                                <span className="mt-1 hidden text-xs text-[#647b7e] sm:block">Dental care, thoughtfully connected</span>
                             </span>
                         </Link>
 
@@ -168,16 +161,18 @@ export default function Welcome() {
                         </div>
                     </section>
 
-                    <section id="approach" className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:px-10">
+                    <section
+                        id="approach"
+                        className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:px-10"
+                    >
                         <div>
                             <p className="text-xs font-semibold tracking-[0.12em] text-[#176f6b] uppercase">Our approach</p>
-                            <h2 className="font-display mt-3 text-4xl leading-tight text-[#173137] sm:text-5xl">
-                                One clinic, a clearer picture.
-                            </h2>
+                            <h2 className="font-display mt-3 text-4xl leading-tight text-[#173137] sm:text-5xl">One clinic, a clearer picture.</h2>
                         </div>
                         <div className="max-w-2xl">
                             <p className="text-lg leading-8 text-[#496267]">
-                                Andales Dental Clinic brings together patient information, dentist profiles, procedure details, and appointment schedules in one place. The aim is simple: make the practical details of clinic care easier to follow.
+                                Andales Dental Clinic brings together patient information, dentist profiles, procedure details, and appointment
+                                schedules in one place. The aim is simple: make the practical details of clinic care easier to follow.
                             </p>
                             <Link
                                 href={portalHref}
@@ -194,9 +189,19 @@ export default function Welcome() {
                     <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-7 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
                         <span className="font-semibold text-[#173137]">Andales Dental Clinic</span>
                         <div className="flex flex-wrap gap-x-5 gap-y-2 text-[#60777a]">
-                            <Link href={route('login')} className="transition hover:text-[#176f6b]">Sign in</Link>
-                            {!auth.user && <Link href={route('register')} className="transition hover:text-[#176f6b]">Register</Link>}
-                            {auth.user && <Link href={route('dashboard')} className="transition hover:text-[#176f6b]">Dashboard</Link>}
+                            <Link href={route('login')} className="transition hover:text-[#176f6b]">
+                                Sign in
+                            </Link>
+                            {!auth.user && (
+                                <Link href={route('register')} className="transition hover:text-[#176f6b]">
+                                    Register
+                                </Link>
+                            )}
+                            {auth.user && (
+                                <Link href={route('dashboard')} className="transition hover:text-[#176f6b]">
+                                    Dashboard
+                                </Link>
+                            )}
                         </div>
                         <span className="text-xs text-[#7b8f91]">© {new Date().getFullYear()} Andales Dental Clinic</span>
                     </div>

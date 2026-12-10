@@ -105,7 +105,11 @@ export default function Register() {
                         <InputError message={errors.password_confirmation} className="mt-2" />
                     </div>
                 </div>
-                <Button type="submit" className="mt-4 bg-[#176f6b] hover:bg-[#145c57] text-white font-semibold rounded-md transition" disabled={processing}>
+                <Button
+                    type="submit"
+                    className="mt-4 rounded-md bg-[#176f6b] font-semibold text-white transition hover:bg-[#145c57]"
+                    disabled={processing}
+                >
                     {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                     Create account
                 </Button>

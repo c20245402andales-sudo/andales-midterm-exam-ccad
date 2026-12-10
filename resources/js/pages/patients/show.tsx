@@ -1,8 +1,7 @@
-
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, Pencil, User, Phone, Hash, CalendarDays, Stethoscope } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Hash, Pencil, Phone, Stethoscope, User } from 'lucide-react';
 
 interface Appointment {
     id: number;
@@ -50,22 +49,15 @@ export default function ShowPatient({ patient, appointments }: ShowPatientProps)
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 {/* Header */}
                 <div>
-                    <Link
-                        href="/patients"
-                        className="mb-4 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600"
-                    >
+                    <Link href="/patients" className="mb-4 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600">
                         <ArrowLeft size={16} />
                         Back to Patients
                     </Link>
 
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 className="text-2xl font-bold">
-                                Patient Details
-                            </h1>
-                            <p className="mt-1 text-sm text-gray-500">
-                                View patient information and appointment history.
-                            </p>
+                            <h1 className="text-2xl font-bold">Patient Details</h1>
+                            <p className="mt-1 text-sm text-gray-500">View patient information and appointment history.</p>
                         </div>
 
                         <Link
@@ -86,12 +78,8 @@ export default function ShowPatient({ patient, appointments }: ShowPatientProps)
                         </div>
 
                         <div>
-                            <h2 className="text-xl font-bold">
-                                {patient.patient_name}
-                            </h2>
-                            <p className="text-sm text-gray-500">
-                                Patient ID: #{patient.id}
-                            </p>
+                            <h2 className="text-xl font-bold">{patient.patient_name}</h2>
+                            <p className="text-sm text-gray-500">Patient ID: #{patient.id}</p>
                         </div>
                     </div>
 
@@ -101,12 +89,8 @@ export default function ShowPatient({ patient, appointments }: ShowPatientProps)
                                 <Hash size={20} />
                             </div>
                             <div>
-                                <p className="text-xs text-gray-500">
-                                    Patient Code
-                                </p>
-                                <p className="font-semibold">
-                                    {patient.patient_code}
-                                </p>
+                                <p className="text-xs text-gray-500">Patient Code</p>
+                                <p className="font-semibold">{patient.patient_code}</p>
                             </div>
                         </div>
 
@@ -115,12 +99,8 @@ export default function ShowPatient({ patient, appointments }: ShowPatientProps)
                                 <Phone size={20} />
                             </div>
                             <div>
-                                <p className="text-xs text-gray-500">
-                                    Contact Number
-                                </p>
-                                <p className="font-semibold">
-                                    {patient.patient_contact}
-                                </p>
+                                <p className="text-xs text-gray-500">Contact Number</p>
+                                <p className="font-semibold">{patient.patient_contact}</p>
                             </div>
                         </div>
                     </div>
@@ -129,12 +109,8 @@ export default function ShowPatient({ patient, appointments }: ShowPatientProps)
                 {/* Appointment History */}
                 <div className="overflow-hidden rounded-xl border bg-white shadow-sm dark:bg-neutral-900">
                     <div className="border-b p-5">
-                        <h2 className="text-lg font-semibold">
-                            Appointment History
-                        </h2>
-                        <p className="text-sm text-gray-500">
-                            Previous and scheduled dental appointments.
-                        </p>
+                        <h2 className="text-lg font-semibold">Appointment History</h2>
+                        <p className="text-sm text-gray-500">Previous and scheduled dental appointments.</p>
                     </div>
 
                     {appointments.data.length > 0 ? (
@@ -142,18 +118,10 @@ export default function ShowPatient({ patient, appointments }: ShowPatientProps)
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-gray-50 text-gray-600 dark:bg-neutral-800">
                                     <tr>
-                                        <th className="px-5 py-4 font-semibold">
-                                            Date
-                                        </th>
-                                        <th className="px-5 py-4 font-semibold">
-                                            Dentist
-                                        </th>
-                                        <th className="px-5 py-4 font-semibold">
-                                            Procedures
-                                        </th>
-                                        <th className="px-5 py-4 font-semibold">
-                                            Payment
-                                        </th>
+                                        <th className="px-5 py-4 font-semibold">Date</th>
+                                        <th className="px-5 py-4 font-semibold">Dentist</th>
+                                        <th className="px-5 py-4 font-semibold">Procedures</th>
+                                        <th className="px-5 py-4 font-semibold">Payment</th>
                                     </tr>
                                 </thead>
 
@@ -167,9 +135,7 @@ export default function ShowPatient({ patient, appointments }: ShowPatientProps)
                                                 </span>
                                             </td>
 
-                                            <td className="px-5 py-4">
-                                                {appointment.dentist?.dentist_name ?? 'Not assigned'}
-                                            </td>
+                                            <td className="px-5 py-4">{appointment.dentist?.dentist_name ?? 'Not assigned'}</td>
 
                                             <td className="px-5 py-4">
                                                 {appointment.procedure_entries
@@ -190,25 +156,24 @@ export default function ShowPatient({ patient, appointments }: ShowPatientProps)
                         </div>
                     ) : (
                         <div className="py-14 text-center">
-                            <Stethoscope
-                                size={36}
-                                className="mx-auto text-gray-400"
-                            />
-                            <p className="mt-3 font-semibold">
-                                No appointment history
-                            </p>
-                            <p className="mt-1 text-sm text-gray-500">
-                                This patient does not have any appointments yet.
-                            </p>
+                            <Stethoscope size={36} className="mx-auto text-gray-400" />
+                            <p className="mt-3 font-semibold">No appointment history</p>
+                            <p className="mt-1 text-sm text-gray-500">This patient does not have any appointments yet.</p>
                         </div>
                     )}
                     {(appointments.prev_page_url || appointments.next_page_url) && (
                         <div className="flex justify-between border-t px-5 py-4">
                             {appointments.prev_page_url ? (
-                                <Link href={appointments.prev_page_url} preserveScroll className="text-sm text-primary hover:underline">Previous</Link>
-                            ) : <span />}
+                                <Link href={appointments.prev_page_url} preserveScroll className="text-primary text-sm hover:underline">
+                                    Previous
+                                </Link>
+                            ) : (
+                                <span />
+                            )}
                             {appointments.next_page_url && (
-                                <Link href={appointments.next_page_url} preserveScroll className="text-sm text-primary hover:underline">Next</Link>
+                                <Link href={appointments.next_page_url} preserveScroll className="text-primary text-sm hover:underline">
+                                    Next
+                                </Link>
                             )}
                         </div>
                     )}

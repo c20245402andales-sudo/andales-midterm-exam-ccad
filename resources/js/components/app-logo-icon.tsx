@@ -14,10 +14,7 @@ export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
             />
 
             {/* Crown/clinic cross */}
-            <path
-                d="M32 19.1l3.1 1.7v4.1h4.1v3.1h-4.1v4.1H32V28h-4.1v-3.1H32v-5.8Z"
-                fill="currentColor"
-            />
+            <path d="M32 19.1l3.1 1.7v4.1h4.1v3.1h-4.1v4.1H32V28h-4.1v-3.1H32v-5.8Z" fill="currentColor" />
 
             {/* Healthcare swoosh */}
             <path

@@ -1,19 +1,9 @@
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
-import {
-    Sidebar,
-    SidebarContent,
-    SidebarFooter,
-} from '@/components/ui/sidebar';
+import { Sidebar, SidebarContent, SidebarFooter } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 
-import {
-    LayoutDashboard,
-    Users,
-    Stethoscope,
-    ClipboardList,
-    CalendarDays,
-} from 'lucide-react';
+import { CalendarDays, ClipboardList, LayoutDashboard, Stethoscope, Users } from 'lucide-react';
 
 // Main Navigation
 const mainNavItems: NavItem[] = [

@@ -1,16 +1,7 @@
-import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import {
-    Search,
-    Plus,
-    Stethoscope,
-    Pencil,
-    Trash2,
-    Eye,
-    Users,
-} from 'lucide-react';
-import { type FormEvent } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import { Eye, Pencil, Plus, Search, Stethoscope, Trash2, Users } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 
 interface Dentist {
     id: number;
@@ -40,12 +31,7 @@ interface Props {
     errors?: Record<string, string>;
 }
 
-export default function DentistIndex({
-    dentists,
-    search: initialSearch,
-    flash,
-    errors = {},
-}: Props) {
+export default function DentistIndex({ dentists, search: initialSearch, flash, errors = {} }: Props) {
     const [search, setSearch] = useState(initialSearch);
 
     function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -79,59 +65,49 @@ export default function DentistIndex({
                     </p>
                 )}
 
-                <div className="flex items-center justify-between mb-6">
+                <div className="mb-6 flex items-center justify-between">
                     <h2 className="text-xl font-semibold text-[#176f6b]">Dentists</h2>
                     <Link
                         href="/dentists/create"
-                        className="inline-flex items-center gap-2 rounded-md bg-[#176f6b] px-4 py-2 text-white font-medium shadow hover:bg-[#145c57] transition"
+                        className="inline-flex items-center gap-2 rounded-md bg-[#176f6b] px-4 py-2 font-medium text-white shadow transition hover:bg-[#145c57]"
                     >
-                        <Plus className="w-4 h-4" /> Add Dentist
+                        <Plus className="h-4 w-4" /> Add Dentist
                     </Link>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-xl border bg-card p-5">
+                    <div className="bg-card rounded-xl border p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-muted-foreground">
-                                    Total Dentists
-                                </p>
-                                <h2 className="mt-2 text-3xl font-bold">
-                                    {dentists.total}
-                                </h2>
+                                <p className="text-muted-foreground text-sm">Total Dentists</p>
+                                <h2 className="mt-2 text-3xl font-bold">{dentists.total}</h2>
                             </div>
 
-                            <div className="rounded-lg bg-primary/10 p-3 text-primary">
+                            <div className="bg-primary/10 text-primary rounded-lg p-3">
                                 <Stethoscope size={24} />
                             </div>
                         </div>
                     </div>
 
-                    <div className="rounded-xl border bg-card p-5">
+                    <div className="bg-card rounded-xl border p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-muted-foreground">
-                                    Dentists on This Page
-                                </p>
-                                <h2 className="mt-2 text-3xl font-bold">
-                                    {dentists.data.length}
-                                </h2>
+                                <p className="text-muted-foreground text-sm">Dentists on This Page</p>
+                                <h2 className="mt-2 text-3xl font-bold">{dentists.data.length}</h2>
                             </div>
 
-                            <div className="rounded-lg bg-primary/10 p-3 text-primary">
+                            <div className="bg-primary/10 text-primary rounded-lg p-3">
                                 <Users size={24} />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="rounded-xl border bg-card">
+                <div className="bg-card rounded-xl border">
                     <div className="flex flex-col gap-4 border-b p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h2 className="font-semibold">Dentist Records</h2>
-                            <p className="text-sm text-muted-foreground">
-                                View and manage registered dentists.
-                            </p>
+                            <p className="text-muted-foreground text-sm">View and manage registered dentists.</p>
                         </div>
 
                         <form onSubmit={submitSearch} className="flex w-full gap-2 sm:max-w-xs">
@@ -141,16 +117,16 @@ export default function DentistIndex({
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search dentist..."
                                 aria-label="Search dentists"
-                                className="min-w-0 flex-1 rounded-lg border bg-background px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+                                className="bg-background focus:ring-primary min-w-0 flex-1 rounded-lg border px-4 py-2 text-sm outline-none focus:ring-2"
                             />
-                            <button type="submit" aria-label="Search" className="rounded-lg border px-3 text-muted-foreground hover:bg-muted">
+                            <button type="submit" aria-label="Search" className="text-muted-foreground hover:bg-muted rounded-lg border px-3">
                                 <Search size={18} />
                             </button>
                         </form>
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm">
+                        <table className="min-w-full divide-y divide-gray-200 overflow-hidden rounded-lg shadow-sm">
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
                                     <th className="px-5 py-4 font-medium">#</th>
@@ -164,24 +140,15 @@ export default function DentistIndex({
                             <tbody className="divide-y">
                                 {dentists.data.length > 0 ? (
                                     dentists.data.map((dentist, index) => (
-                                        <tr
-                                            key={dentist.id}
-                                            className="transition hover:bg-muted/30"
-                                        >
-                                            <td className="px-5 py-4 text-muted-foreground">
-                                                {(dentists.current_page - 1) * 10 + index + 1}
-                                            </td>
+                                        <tr key={dentist.id} className="hover:bg-muted/30 transition">
+                                            <td className="text-muted-foreground px-5 py-4">{(dentists.current_page - 1) * 10 + index + 1}</td>
 
-                                            <td className="px-5 py-4 font-medium">
-                                                {dentist.dentist_name}
-                                            </td>
+                                            <td className="px-5 py-4 font-medium">{dentist.dentist_name}</td>
+
+                                            <td className="px-5 py-4">{dentist.dentist_license}</td>
 
                                             <td className="px-5 py-4">
-                                                {dentist.dentist_license}
-                                            </td>
-
-                                            <td className="px-5 py-4">
-                                                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                                                <span className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-medium">
                                                     {dentist.appointments_count}
                                                 </span>
                                             </td>
@@ -192,7 +159,7 @@ export default function DentistIndex({
                                                         href={`/dentists/${dentist.id}`}
                                                         title="View dentist"
                                                         aria-label={`View ${dentist.dentist_name}`}
-                                                        className="rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                                                        className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-md p-2 transition"
                                                     >
                                                         <Eye size={17} />
                                                     </Link>
@@ -201,7 +168,7 @@ export default function DentistIndex({
                                                         href={`/dentists/${dentist.id}/edit`}
                                                         title="Edit dentist"
                                                         aria-label={`Edit ${dentist.dentist_name}`}
-                                                        className="rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                                                        className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-md p-2 transition"
                                                     >
                                                         <Pencil size={17} />
                                                     </Link>
@@ -221,10 +188,7 @@ export default function DentistIndex({
                                     ))
                                 ) : (
                                     <tr>
-                                        <td
-                                            colSpan={5}
-                                            className="px-5 py-12 text-center text-muted-foreground"
-                                        >
+                                        <td colSpan={5} className="text-muted-foreground px-5 py-12 text-center">
                                             {initialSearch
                                                 ? 'No dentists match your search.'
                                                 : 'No dentists registered yet. Click Add Dentist to get started.'}
@@ -236,8 +200,9 @@ export default function DentistIndex({
                     </div>
 
                     <div className="flex flex-col gap-3 border-t p-5 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-sm text-muted-foreground">
-                            Showing {dentists.data.length} of {dentists.total}{initialSearch ? ' matching' : ''} dentists
+                        <p className="text-muted-foreground text-sm">
+                            Showing {dentists.data.length} of {dentists.total}
+                            {initialSearch ? ' matching' : ''} dentists
                         </p>
 
                         <div className="flex flex-wrap gap-1">
@@ -248,9 +213,7 @@ export default function DentistIndex({
                                     disabled={!link.url}
                                     onClick={() => link.url && router.visit(link.url)}
                                     className={`rounded-md border px-3 py-2 text-xs ${
-                                        link.active
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : 'bg-background hover:bg-muted'
+                                        link.active ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted'
                                     } disabled:cursor-not-allowed disabled:opacity-40`}
                                 >
                                     {paginationLabel(link.label)}

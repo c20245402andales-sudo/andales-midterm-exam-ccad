@@ -1,10 +1,10 @@
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
+import { formatPeso, sumPrices } from '@/lib/appointment-pricing';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { CalendarDays, Pencil, Plus, Trash2, CheckCircle2, Ban } from 'lucide-react';
-import { formatPeso, sumPrices } from '@/lib/appointment-pricing';
+import { Ban, CalendarDays, CheckCircle2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface AppointmentEntry {
     id: number;
@@ -107,7 +107,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                     setCancelTarget(null);
                     setCancelComments('');
                 },
-            }
+            },
         );
     }
 
@@ -122,13 +122,13 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
             <Head title="Appointments" />
 
             <div className="flex flex-col gap-6 p-4 md:p-8">
-                <div className="flex items-center justify-between mb-6">
+                <div className="mb-6 flex items-center justify-between">
                     <h2 className="text-xl font-semibold text-[#176f6b]">Dental Appointments</h2>
                     <Link
                         href="/dental-appointments/create"
-                        className="inline-flex items-center gap-2 rounded-md bg-[#176f6b] px-4 py-2 text-white font-medium shadow hover:bg-[#145c57] transition"
+                        className="inline-flex items-center gap-2 rounded-md bg-[#176f6b] px-4 py-2 font-medium text-white shadow transition hover:bg-[#145c57]"
                     >
-                        <Plus className="w-4 h-4" /> Add Appointment
+                        <Plus className="h-4 w-4" /> Add Appointment
                     </Link>
                 </div>
 
@@ -156,7 +156,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm">
+                        <table className="min-w-full divide-y divide-gray-200 overflow-hidden rounded-lg shadow-sm">
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
                                     <th className="px-5 py-4 font-medium">Patient</th>
@@ -182,7 +182,12 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                         {appointment.procedure_entries.map((entry) => (
                                                             <li key={entry.id}>
                                                                 {entry.procedure?.procedure_name ?? 'Procedure'}
-                                                                {entry.tooth_number !== null && <>{' · Tooth '}{entry.tooth_number}</>}
+                                                                {entry.tooth_number !== null && (
+                                                                    <>
+                                                                        {' · Tooth '}
+                                                                        {entry.tooth_number}
+                                                                    </>
+                                                                )}
                                                                 {' · '}
                                                                 {formatCost(entry.unit_cost)}
                                                             </li>
@@ -306,13 +311,14 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                             <DialogHeader>
                                 <DialogTitle>Confirm Deletion</DialogTitle>
                                 <DialogDescription>
-                                    Are you sure you want to delete the appointment for {deletingAppointment.patient?.patient_name}? This action cannot be undone.
+                                    Are you sure you want to delete the appointment for {deletingAppointment.patient?.patient_name}? This action
+                                    cannot be undone.
                                 </DialogDescription>
                             </DialogHeader>
                             <DialogFooter>
                                 <button
                                     onClick={cancelDelete}
-                                    className="inline-flex h-10 items-center justify-center rounded-md border border-muted bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted/50"
+                                    className="border-muted bg-background text-muted-foreground hover:bg-muted/50 inline-flex h-10 items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition"
                                 >
                                     <Ban className="mr-2 h-4 w-4" />
                                     Cancel
@@ -329,17 +335,22 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                     </Dialog>
                 )}
 
-                <Dialog open={!!cancelTarget} onOpenChange={(open) => { if (!open) setCancelTarget(null); }}>
+                <Dialog
+                    open={!!cancelTarget}
+                    onOpenChange={(open) => {
+                        if (!open) setCancelTarget(null);
+                    }}
+                >
                     <DialogContent>
                         <DialogHeader>
                             <DialogTitle>Cancel Appointment</DialogTitle>
-                            <DialogDescription>
-                                You are about to cancel the appointment for {cancelTarget?.patient?.patient_name}.
-                            </DialogDescription>
+                            <DialogDescription>You are about to cancel the appointment for {cancelTarget?.patient?.patient_name}.</DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
                             <div className="grid gap-2">
-                                <label htmlFor="cancel-reason" className="text-sm font-medium">Cancellation Reason</label>
+                                <label htmlFor="cancel-reason" className="text-sm font-medium">
+                                    Cancellation Reason
+                                </label>
                                 <select
                                     id="cancel-reason"
                                     value={cancelReason}
@@ -352,7 +363,9 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                 </select>
                             </div>
                             <div className="grid gap-2">
-                                <label htmlFor="cancel-comments" className="text-sm font-medium">Additional Comments</label>
+                                <label htmlFor="cancel-comments" className="text-sm font-medium">
+                                    Additional Comments
+                                </label>
                                 <textarea
                                     id="cancel-comments"
                                     value={cancelComments}
@@ -365,7 +378,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                         <DialogFooter>
                             <button
                                 onClick={() => setCancelTarget(null)}
-                                className="inline-flex h-10 items-center justify-center rounded-md border border-muted bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted/50"
+                                className="border-muted bg-background text-muted-foreground hover:bg-muted/50 inline-flex h-10 items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition"
                             >
                                 <Ban className="mr-2 h-4 w-4" />
                                 Nevermind
