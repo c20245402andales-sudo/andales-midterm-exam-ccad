@@ -6,6 +6,7 @@ use App\Http\Requests\StoreDentalAppointmentRequest;
 use App\Http\Requests\UpdateDentalAppointmentRequest;
 use App\Http\Requests\CancelDentalAppointmentRequest;
 use App\Http\Requests\CompleteDentalAppointmentRequest;
+use App\Http\Requests\UpdateDentalAppointmentPaymentRequest;
 use App\Models\DentalAppointment;
 use App\Models\Dentist;
 use App\Models\Patient;
@@ -124,6 +125,21 @@ class DentalAppointmentController extends Controller
         return redirect()
             ->route('dental-appointments.index')
             ->with('success', 'Appointment updated successfully.');
+    }
+
+    /**
+     * Update payment status without changing appointment details.
+     */
+    public function updatePaymentStatus(
+        UpdateDentalAppointmentPaymentRequest $request,
+        DentalAppointment $dentalAppointment,
+        DentalAppointmentService $service
+    ): RedirectResponse {
+        $service->updatePaymentStatus($dentalAppointment, $request->validated()['payment_status']);
+
+        return redirect()
+            ->route('dental-appointments.index')
+            ->with('success', 'Payment status updated successfully.');
     }
 
     /**

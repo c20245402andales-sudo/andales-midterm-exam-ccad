@@ -93,6 +93,23 @@ class DentalAppointmentService
         );
     }
 
+    public function updatePaymentStatus(DentalAppointment $appointment, string $paymentStatus): DentalAppointment
+    {
+        return DB::transaction(function () use ($appointment, $paymentStatus): DentalAppointment {
+            $previousStatus = $appointment->payment_status;
+            $appointment->update(['payment_status' => $paymentStatus]);
+
+            if ($previousStatus !== $paymentStatus) {
+                $this->audit('appointment.payment_status_updated', $appointment, [
+                    'from' => $previousStatus,
+                    'to' => $paymentStatus,
+                ]);
+            }
+
+            return $appointment->fresh();
+        });
+    }
+
     /**
      * Delete an existing dental appointment.
      */

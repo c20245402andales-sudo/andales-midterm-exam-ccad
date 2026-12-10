@@ -24,6 +24,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('dental-appointments.cancel');
     Route::patch('/dental-appointments/{dentalAppointment}/complete', [DentalAppointmentController::class, 'complete'])
         ->name('dental-appointments.complete');
+    Route::patch('/dental-appointments/{dentalAppointment}/payment-status', [DentalAppointmentController::class, 'updatePaymentStatus'])
+        ->name('dental-appointments.payment-status');
 
     Route::get('/dashboard', function () {
 

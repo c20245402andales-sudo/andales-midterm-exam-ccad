@@ -68,6 +68,10 @@ function appointmentTotal(entries: AppointmentEntry[]): string {
     return sumPrices(entries.map((entry) => entry.unit_cost));
 }
 
+function updatePaymentStatus(appointment: Appointment, paymentStatus: string) {
+    router.patch(`/dental-appointments/${appointment.id}/payment-status`, { payment_status: paymentStatus }, { preserveScroll: true });
+}
+
 export default function AppointmentsIndex({ appointments, flash }: AppointmentsPageProps) {
     const [openDialog, setOpenDialog] = useState(false);
     const [deletingAppointment, setDeletingAppointment] = useState<Appointment | null>(null);
@@ -201,8 +205,11 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                 {appointmentTotal(appointment.procedure_entries)}
                                             </td>
                                             <td className="px-5 py-4">
-                                                <span
-                                                    className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${
+                                                <select
+                                                    aria-label={`Update payment status for ${appointment.patient?.patient_name ?? 'appointment'}`}
+                                                    value={appointment.payment_status}
+                                                    onChange={(event) => updatePaymentStatus(appointment, event.target.value)}
+                                                    className={`rounded-full border-0 px-3 py-1 text-xs font-medium capitalize ${
                                                         appointment.payment_status === 'paid'
                                                             ? 'bg-green-100 text-green-700'
                                                             : appointment.payment_status === 'partial'
@@ -210,8 +217,10 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                               : 'bg-muted text-muted-foreground'
                                                     }`}
                                                 >
-                                                    {appointment.payment_status}
-                                                </span>
+                                                    <option value="unpaid">Unpaid</option>
+                                                    <option value="partial">Partial</option>
+                                                    <option value="paid">Paid</option>
+                                                </select>
                                             </td>
                                             <td className="px-5 py-4">
                                                 <span
@@ -223,7 +232,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                               : 'bg-green-100 text-green-700'
                                                     }`}
                                                 >
-                                                    {appointment.status}
+                                                    {appointment.status === 'completed' ? 'Finished' : appointment.status}
                                                 </span>
                                             </td>
                                             <td className="px-5 py-4">

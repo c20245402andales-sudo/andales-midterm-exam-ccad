@@ -559,6 +559,38 @@ class ClinicValidationTest extends TestCase
             ->assertUnprocessable();
     }
 
+    public function test_payment_status_can_be_updated_for_a_finished_past_appointment(): void
+    {
+        [$appointment] = $this->createAppointment(now()->subDay()->startOfMinute());
+        $appointment->update(['status' => 'completed']);
+
+        $this->patchJson("/dental-appointments/{$appointment->id}/payment-status", [
+            'payment_status' => 'paid',
+        ])->assertRedirect(route('dental-appointments.index'));
+
+        $this->assertDatabaseHas('dental_appointments', [
+            'id' => $appointment->id,
+            'payment_status' => 'paid',
+            'status' => 'completed',
+        ]);
+        $this->assertDatabaseHas('clinic_audit_logs', [
+            'action' => 'appointment.payment_status_updated',
+            'auditable_id' => $appointment->id,
+        ]);
+        $this->assertSame(1, $appointment->procedureEntries()->count());
+    }
+
+    public function test_payment_status_update_rejects_unknown_statuses(): void
+    {
+        [$appointment] = $this->createAppointment(now()->subDay()->startOfMinute());
+
+        $this->patchJson("/dental-appointments/{$appointment->id}/payment-status", [
+            'payment_status' => 'refunded',
+        ])->assertUnprocessable()->assertJsonValidationErrors('payment_status');
+
+        $this->assertSame('unpaid', $appointment->fresh()->payment_status);
+    }
+
     public function test_cancelled_appointment_cannot_be_completed(): void
     {
         [$appointment] = $this->createAppointment(now()->addDays(9)->startOfMinute());
