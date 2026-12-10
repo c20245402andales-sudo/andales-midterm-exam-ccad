@@ -116,7 +116,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
     }
 
     function completeAppointment(appointment: Appointment) {
-        if (confirm('Mark this appointment as completed and save its clinical record?')) {
+        if (confirm('Mark this appointment as finished and save its clinical record?')) {
             router.patch(`/dental-appointments/${appointment.id}/complete`, {}, { preserveScroll: true });
         }
     }
@@ -236,7 +236,7 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                 </span>
                                             </td>
                                             <td className="px-5 py-4">
-                                                <div className="flex justify-end gap-2">
+                                                <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                                                     <Link
                                                         href={`/dental-appointments/${appointment.id}/edit`}
                                                         title="Edit appointment"
@@ -249,11 +249,12 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                         <button
                                                             type="button"
                                                             onClick={() => completeAppointment(appointment)}
-                                                            title="Complete appointment"
-                                                            aria-label={`Complete appointment ${appointment.id}`}
-                                                            className="rounded-md p-2 text-green-600 transition hover:bg-green-500/10"
+                                                            title="Mark appointment as finished"
+                                                            aria-label={`Finish appointment ${appointment.id}`}
+                                                            className="inline-flex items-center gap-1 rounded-md bg-green-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-green-700"
                                                         >
-                                                            <CheckCircle2 size={17} />
+                                                            <CheckCircle2 size={16} />
+                                                            Finish
                                                         </button>
                                                     )}
                                                     {appointment.status !== 'completed' && appointment.status !== 'cancelled' && (
@@ -262,9 +263,10 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                                             onClick={() => setCancelTarget(appointment)}
                                                             title="Cancel appointment"
                                                             aria-label={`Cancel appointment ${appointment.id}`}
-                                                            className="rounded-md p-2 text-amber-700 transition hover:bg-amber-500/10"
+                                                            className="inline-flex items-center gap-1 rounded-md border border-amber-600 px-3 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-500/10"
                                                         >
                                                             <Ban size={17} />
+                                                            Cancel
                                                         </button>
                                                     )}
                                                     <button
