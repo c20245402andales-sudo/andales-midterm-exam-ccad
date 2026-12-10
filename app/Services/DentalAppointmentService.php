@@ -142,6 +142,7 @@ class DentalAppointmentService
 
         $query = DentalAppointment::query()
             ->where('dentist_id', $dentistId)
+            ->whereNotIn('status', ['completed', 'cancelled'])
             ->whereBetween('scheduled_datetime', [
                 $appointmentStart->copy()->subHour(),
                 $appointmentEnd,

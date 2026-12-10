@@ -91,6 +91,25 @@ class ClinicValidationTest extends TestCase
             ->assertJsonValidationErrors('scheduled_datetime');
     }
 
+    public function test_finished_appointment_does_not_block_dentist_from_being_booked_again(): void
+    {
+        [$appointment, $patient, $dentist, $procedure] = $this->createAppointment(
+            now()->addDays(2)->startOfMinute()
+        );
+
+        $this->patchJson("/dental-appointments/{$appointment->id}/complete", [])
+            ->assertRedirect(route('dental-appointments.index'));
+
+        $this->postJson('/dental-appointments', $this->appointmentPayload(
+            $appointment->scheduled_datetime->toDateTimeString(),
+            $patient,
+            $dentist,
+            $procedure
+        ))->assertRedirect(route('dental-appointments.index'));
+
+        $this->assertDatabaseCount('dental_appointments', 2);
+    }
+
     public function test_appointment_rejects_yesterday_and_accepts_today(): void
     {
         [, $patient, $dentist, $procedure] = $this->createAppointment(
