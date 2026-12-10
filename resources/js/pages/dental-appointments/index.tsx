@@ -3,7 +3,7 @@ import AppLayout from '@/layouts/app-layout';
 import { formatPeso, sumPrices } from '@/lib/appointment-pricing';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { Ban, CalendarDays, CheckCircle2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Ban, CalendarDays, CheckCircle2, Pencil, Plus, Printer, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 interface AppointmentEntry {
@@ -237,6 +237,17 @@ export default function AppointmentsIndex({ appointments, flash }: AppointmentsP
                                             </td>
                                             <td className="px-5 py-4">
                                                 <div className="flex items-center justify-end gap-2 whitespace-nowrap">
+                                                    <a
+                                                        href={`/dental-appointments/${appointment.id}/print`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        title="Print appointment slip"
+                                                        aria-label={`Print appointment slip for ${appointment.id}`}
+                                                        className="hover:bg-muted inline-flex items-center gap-1 rounded-md border px-3 py-2 text-sm font-medium transition"
+                                                    >
+                                                        <Printer size={16} />
+                                                        Print
+                                                    </a>
                                                     <Link
                                                         href={`/dental-appointments/${appointment.id}/edit`}
                                                         title="Edit appointment"

@@ -210,6 +210,22 @@ class ClinicValidationTest extends TestCase
                 ->has('procedures', 3));
     }
 
+    public function test_appointment_print_slip_includes_the_patient_dentist_and_scheduled_datetime(): void
+    {
+        [$appointment, $patient, $dentist] = $this->createAppointment(
+            now()->addDays(2)->setTime(14, 30)->startOfMinute()
+        );
+
+        $response = $this->get("/dental-appointments/{$appointment->id}/print");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->component('dental-appointments/print')
+            ->where('appointment.patient_name', $patient->patient_name)
+            ->where('appointment.dentist_name', $dentist->dentist_name)
+            ->where('appointment.scheduled_datetime', $appointment->scheduled_datetime->toIso8601String()));
+    }
+
     public function test_create_uses_database_prices_instead_of_submitted_unit_costs(): void
     {
         [, $patient, $dentist, $procedure] = $this->createAppointment(

@@ -79,6 +79,32 @@ class DentalAppointmentController extends Controller
     }
 
     /**
+     * Show a printable appointment slip.
+     */
+    public function printSlip(DentalAppointment $dentalAppointment): Response
+    {
+        $dentalAppointment->load([
+            'patient',
+            'dentist',
+            'procedureEntries.procedure',
+        ]);
+
+        return Inertia::render('dental-appointments/print', [
+            'appointment' => [
+                'code' => $dentalAppointment->appointment_code ?? 'Appointment #'.$dentalAppointment->id,
+                'patient_name' => $dentalAppointment->patient?->patient_name ?? 'Unknown patient',
+                'dentist_name' => $dentalAppointment->dentist?->dentist_name ?? 'Unknown dentist',
+                'scheduled_datetime' => $dentalAppointment->scheduled_datetime->toIso8601String(),
+                'status' => $dentalAppointment->status,
+                'procedures' => $dentalAppointment->procedureEntries->map(fn ($entry) => [
+                    'name' => $entry->procedure?->procedure_name ?? 'Procedure',
+                    'tooth_number' => $entry->tooth_number,
+                ])->values(),
+            ],
+        ]);
+    }
+
+    /**
      * Show the appointment editing form data.
      */
     public function edit(

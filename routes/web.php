@@ -20,6 +20,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('dentists', DentistController::class);
     Route::resource('procedures', ProcedureController::class);
     Route::resource('dental-appointments', DentalAppointmentController::class);
+    Route::get('/dental-appointments/{dentalAppointment}/print', [DentalAppointmentController::class, 'printSlip'])
+        ->name('dental-appointments.print');
     Route::patch('/dental-appointments/{dentalAppointment}/cancel', [DentalAppointmentController::class, 'cancel'])
         ->name('dental-appointments.cancel');
     Route::patch('/dental-appointments/{dentalAppointment}/complete', [DentalAppointmentController::class, 'complete'])
